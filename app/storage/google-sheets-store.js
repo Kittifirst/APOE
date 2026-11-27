@@ -3,7 +3,7 @@
     const config = window.JAO_CONFIG;
     if (!config) return; // Keep the original LAN server available for older installations.
     const games = { 'all-jao-games.wheel.v2': 'wheel', 'all-jao-games.claw.v1': 'claw',
-        'all-jao-games.memory.v1': 'memory', 'all-jao-games.quiz.v1': 'quiz' };
+        'all-jao-games.memory.v1': 'memory', 'all-jao-games.quiz.v1': 'quiz', 'all-jao-games.site.v1': 'site' };
     const endpoint = (config.googleSheetsUrl || '').trim();
     if (!endpoint) {
         window.SharedStore = Object.freeze({ mode: 'demo', ready: Promise.resolve(),

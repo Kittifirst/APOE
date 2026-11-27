@@ -6,16 +6,20 @@
         'all-jao-games.wheel.v2': 'wheel',
         'all-jao-games.claw.v1': 'claw',
         'all-jao-games.memory.v1': 'memory',
-        'all-jao-games.quiz.v1': 'quiz'
+        'all-jao-games.quiz.v1': 'quiz',
+        'all-jao-games.site.v1': 'site'
     };
     const versions = new Map();
     const observedVersions = new Map();
     const healthy = new Map();
+    let siteAuthorization = '';
+    try { siteAuthorization = sessionStorage.getItem('jao.local.admin') || ''; } catch (_) {}
 
     function request(method, game, payload) {
         const xhr = new XMLHttpRequest();
         xhr.open(method, '/api/state/' + game, false);
         if (payload !== undefined) xhr.setRequestHeader('Content-Type', 'application/json');
+        if (method === 'PUT' && game === 'site') xhr.setRequestHeader('Authorization', siteAuthorization);
         try { xhr.send(payload === undefined ? null : JSON.stringify(payload)); }
         catch (_) { throw new Error('เชื่อมต่อเซิร์ฟเวอร์กลางไม่ได้ กรุณาตรวจสอบเครือข่าย'); }
         let response;
@@ -28,6 +32,15 @@
 
     window.SharedStore = Object.freeze({
         mode: 'local',
+        login(username, password) {
+            if (username !== 'admin' || password !== '1234') throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+            siteAuthorization = 'Basic ' + btoa(username + ':' + password);
+            try { sessionStorage.setItem('jao.local.admin', siteAuthorization); } catch (_) {}
+        },
+        logout() {
+            siteAuthorization = '';
+            try { sessionStorage.removeItem('jao.local.admin'); } catch (_) {}
+        },
         getItem(key) {
             const game = games[key];
             if (!game) return localStorage.getItem(key);

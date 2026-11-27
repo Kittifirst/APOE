@@ -46,6 +46,9 @@ function doPost(event) {
         var spreadsheet = SpreadsheetApp.openById(spreadsheetId);
         if (body.action === 'snapshot' || body.action === 'versions') {
             var states = {}, versions = {};
+            var site = siteRecord_(spreadsheet);
+            versions.site = site.version;
+            if (body.action === 'snapshot') states.site = site;
             GAME_NAMES.forEach(function (game) {
                 var sheet = gameSheet_(spreadsheet, game);
                 if (body.action === 'snapshot') {
@@ -55,6 +58,24 @@ function doPost(event) {
                 else versions[game] = sheet.getRange(2, 1).getValue();
             });
             return json_({ ok: true, states: states, versions: versions });
+        }
+        if (body.game === 'site') {
+            var site = siteRecord_(spreadsheet);
+            if (body.action === 'get') return json_({ ok: true, value: site.value, version: site.version });
+            if (body.action !== 'put') return json_({ ok: false, code: 400, error: 'ไม่รู้จักคำสั่งนี้' });
+            if (!isAdmin_(body.token)) return json_({ ok: false, code: 401, error: 'กรุณาเข้าสู่ระบบผู้ดูแลร้านอีกครั้ง' });
+            if (!Number.isSafeInteger(body.version) || body.version !== site.version) return json_({ ok: false, code: 409, error: 'ธีมเปลี่ยนจากเครื่องอื่นแล้ว กรุณาลองอีกครั้ง' });
+            if (!SiteDesign.validate(body.value)) return json_({ ok: false, code: 400, error: 'ข้อมูลธีมหรือข้อความและโลโก้ร้านไม่ถูกต้อง' });
+            site = { value: body.value, version: site.version + 1 };
+            var siteSheet = spreadsheet.getSheetByName('jao_site');
+            if (!siteSheet) {
+                siteSheet = spreadsheet.insertSheet('jao_site');
+                siteSheet.getRange(1, 1, 1, 6).setValues([['version', 'active_slot', 'request_id', 'updated_at', 'chunk_count', 'history_committed']]);
+                siteSheet.getRange(2, 1, 1, 5).setValues([[0, 2, '', '', 0]]);
+                siteSheet.setFrozenRows(3);
+            }
+            writeGame_(siteSheet, site.value, site.version, 'appearance', null);
+            return json_({ ok: true, value: site.value, version: site.version });
         }
         if (GAME_NAMES.indexOf(body.game) < 0) return json_({ ok: false, code: 400, error: 'ไม่พบเกมนี้' });
         var sheet = gameSheet_(spreadsheet, body.game);
@@ -66,12 +87,12 @@ function doPost(event) {
             var existing = current.value.logs.find(function (log) { return log.id === body.requestId; });
             if (existing) {
                 var original = current.value.settings.items.find(function (item) { return item.id === existing.prizeId; });
-                return json_({ ok: true, value: current.value, version: current.version, prize: { id: existing.prizeId, label: existing.label, color: original ? original.color : '#b84720' } });
+                return json_({ ok: true, value: current.value, version: current.version, prize: prizePresentation_(original, existing.prizeId, existing.label) });
             }
             if (current.auditPending) return historyPending_();
             var oldAward = findHistoryRow_(spreadsheet, body.game, 'draw:' + body.requestId);
             if (oldAward) return json_({ ok: true, value: current.value, version: current.version,
-                prize: { id: oldAward[13], label: oldAward[4], color: '#b84720' } });
+                prize: prizePresentation_(current.value.settings.items.find(function (item) { return item.id === oldAward[13]; }), oldAward[13], oldAward[4]) });
             var segments = WheelEngine.buildSegments(current.value.settings, current.value.issued);
             if (!segments.some(function (item) { return item.weight > 0; })) return json_({ ok: false, code: 409, error: 'รางวัลหมดแล้ว กรุณาติดต่อผู้ดูแลร้าน' });
             var prize = segments[WheelEngine.chooseWeightedSegment(segments, Math.random)];
@@ -79,7 +100,7 @@ function doPost(event) {
             var drawEvent = stockEvent_(awarded, prize.id, current.audit.round, 'ออกรางวัล', 'draw:' + body.requestId);
             drawEvent.out = 1; drawEvent.before = drawEvent.remaining + 1;
             commitAudited_(spreadsheet, body.game, sheet, awarded, current.version + 1, body.requestId, current.audit.round, [drawEvent]);
-            return json_({ ok: true, value: awarded, version: current.version + 1, prize: { id: prize.id, label: prize.label, color: prize.color } });
+            return json_({ ok: true, value: awarded, version: current.version + 1, prize: prizePresentation_(prize, prize.id, prize.label) });
         }
         if (body.action === 'play') {
             if (body.game !== 'memory' || !validPlay_(body.play)) return json_({ ok: false, code: 400, error: 'ผลการเล่นไม่ถูกต้อง' });
@@ -126,6 +147,15 @@ function doPost(event) {
 }
 
 function json_(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
+function siteRecord_(spreadsheet) {
+    var sheet = spreadsheet.getSheetByName('jao_site');
+    if (sheet && Number(sheet.getRange(2, 5).getValue()) > 0) return readGame_(sheet);
+    var saved = PropertiesService.getScriptProperties().getProperty('CAFE_APPEARANCE');
+    return saved ? JSON.parse(saved) : { value: { version: 1, theme: 'halloween' }, version: 0 };
+}
+function prizePresentation_(item, id, label) {
+    return { id: id, label: label, color: item ? item.color : '#b84720', image: item && item.image ? item.image : '' };
+}
 function historyPending_() { return json_({ ok: false, code: 503, error: 'ประวัติก่อนหน้ายังบันทึกลงตารางไม่ครบ กรุณาลองใหม่สักครู่' }); }
 function gameSheet_(spreadsheet, game) {
     var sheet = spreadsheet.getSheetByName('jao_' + game);

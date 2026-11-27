@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" fill="none">
+ <defs>
+  <linearGradient id="rose" x2="1" y2="1"><stop stop-color="#ffb8c9"/><stop offset=".5" stop-color="#dd668d"/><stop offset="1" stop-color="#8f2c63"/></linearGradient>
+  <linearGradient id="hedge" x2="1" y2="1"><stop stop-color="#667d71"/><stop offset="1" stop-color="#254c47"/></linearGradient>
+  <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0c2"/><stop offset=".5" stop-color="#c7a369"/><stop offset="1" stop-color="#f8dfa3"/></linearGradient>
+  <linearGradient id="path" x2="0" y2="1"><stop stop-color="#e2b7bd"/><stop offset="1" stop-color="#b67695"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffd3a8" stop-opacity=".4"/><stop offset="1" stop-color="#ffd3a8" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#260d28" flood-opacity=".35"/></filter>
+  <g id="heart"><path d="M0 14C-50-15-26-50-5-32L0-26l5-6c21-18 45 17-5 46" fill="url(#rose)"/></g>
+  <g id="rosebud"><circle r="17" fill="#b64e78"/><path d="M-8-7q22-9 16 9-5 18-18 0-9-13 8-11 14 0 6 10-9 9-10-3" stroke="#f5a7b7" stroke-width="4" stroke-linecap="round"/><path d="m-10 12-12 5 10-1m23-3 12 5-10-1" stroke="#789979" stroke-width="5"/></g>
+  <g id="star"><path d="m0-8 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe6ba"/></g>
+  <g id="lantern"><path d="M0 0v34" stroke="#d1ab78"/><rect x="-11" y="34" width="22" height="32" rx="10" fill="#e7b977"/><rect x="-6" y="39" width="12" height="22" rx="6" fill="#ffe5b0"/><path d="M-12 33h24M-12 66h24" stroke="#d6b67d" stroke-width="3"/></g>
+ </defs>
+ <ellipse cx="734" cy="245" rx="260" ry="230" fill="url(#glow)"/>
+ <circle cx="155" cy="123" r="74" fill="url(#glow)"/><circle cx="155" cy="123" r="41" fill="#f8dca9"/><circle cx="171" cy="108" r="39" fill="#5e344c"/>
+ <g opacity=".8"><use href="#star" x="73" y="221"/><use href="#star" x="300" y="99"/><use href="#star" x="449" y="182"/><use href="#star" x="623" y="60"/><use href="#star" x="896" y="104"/><use href="#star" x="951" y="257"/></g>
+ <path d="M0 444q139-102 287-32t262 0 451 24v164H0z" fill="#53354a"/>
+ <path d="M0 488q176-88 335-16t284-8 381-2v138H0z" fill="#38544c"/>
+ <g filter="url(#shadow)">
+  <path d="M78 376h245v153H78z" fill="#c79a99"/><path d="m54 381 143-104 150 104z" fill="#783c58"/><path d="m54 381 143-104 150 104-33-4-117-76-109 76z" fill="#eed1b5"/>
+  <rect x="102" y="405" width="50" height="67" rx="24" fill="#f7d298"/><rect x="248" y="405" width="50" height="67" rx="24" fill="#f7d298"/>
+  <path d="M127 405v67M102 439h50m121-34v67m-25-33h50" stroke="#9b6b70" stroke-width="4"/>
+  <path d="M177 529v-84a23 23 0 0 1 46 0v84" fill="#69445c"/><circle cx="213" cy="485" r="3" fill="#e4c18c"/>
+  <rect x="140" y="372" width="126" height="26" rx="6" fill="#5b344c"/><path d="M153 385h100" stroke="#e8bd96" stroke-width="2" stroke-dasharray="5 7"/>
+  <path d="M75 388q132 52 248 0" stroke="#3b6251" stroke-width="10"/>
+  <g fill="#ffd99e"><circle cx="94" cy="396" r="4"/><circle cx="127" cy="408" r="4"/><circle cx="162" cy="414" r="4"/><circle cx="198" cy="416" r="4"/><circle cx="234" cy="413" r="4"/><circle cx="270" cy="404" r="4"/><circle cx="306" cy="394" r="4"/></g>
+ </g>
+ <path d="M0 537q205-60 407-13t593-6v82H0z" fill="#766878"/>
+ <path d="M540 600q-85-57 36-104 43-17 96-13" stroke="url(#path)" stroke-width="51"/>
+ <g filter="url(#shadow)">
+  <path d="M586 505V272c0-143 250-143 250 0v233" stroke="url(#gold)" stroke-width="11"/>
+  <path d="M607 506V273c0-115 208-115 208 0v233" stroke="#d1aa87" stroke-width="3"/>
+  <path d="M586 496q-54-63-7-115t11-100 27-84 86-55 94 56 34 98-1 85 6 112" stroke="url(#hedge)" stroke-width="32" stroke-linecap="round"/>
+  <g><use href="#rosebud" x="586" y="459"/><use href="#rosebud" x="579" y="395"/><use href="#rosebud" x="586" y="327"/><use href="#rosebud" x="591" y="253"/><use href="#rosebud" x="625" y="190"/><use href="#rosebud" x="684" y="157"/><use href="#rosebud" x="748" y="158"/><use href="#rosebud" x="803" y="203"/><use href="#rosebud" x="832" y="267"/><use href="#rosebud" x="826" y="338"/><use href="#rosebud" x="840" y="405"/><use href="#rosebud" x="834" y="469"/></g>
+  <path d="M680 279h65v21h-65z" fill="#d4ae81"/><path d="M694 300h37v153h-37z" fill="#b7877f"/><ellipse cx="712" cy="453" rx="38" ry="12" fill="#b7877f"/><ellipse cx="712" cy="279" rx="47" ry="18" fill="#edc5a6"/>
+  <g transform="translate(711 247) scale(1.1)"><use href="#heart"/></g>
+  <path d="M662 505h103M677 479v26m73-26v26M671 472h84" stroke="#e5c598" stroke-width="7" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(451 389)"><circle cy="-16" r="50" fill="url(#glow)"/><path d="M0 0v150M-15 151h30" stroke="#c39b6e" stroke-width="6"/><path d="m-12-41 2 36h20l2-36z" fill="#ffdda6"/><path d="m-19-42 19-19 19 19z" fill="#d1b382"/><path d="M-19-42h38M-12-5h24" stroke="#c3a476" stroke-width="4"/></g>
+ <g><use href="#heart" transform="translate(892 190) scale(1.35)"/><path d="M892 209q-22 97 0 171" stroke="#ddbd97" stroke-width="1.5"/><use href="#heart" transform="translate(943 281) scale(.8)"/><path d="M943 292q8 56-12 91" stroke="#ddbd97"/><use href="#heart" transform="translate(395 250) scale(.65)"/><path d="M395 259q19 53-4 81" stroke="#ddbd97"/></g>
+ <g><use href="#lantern" x="520" y="235"/><use href="#lantern" x="906" y="345"/></g>
+ <g fill="#db91a9"><ellipse cx="328" cy="554" rx="7" ry="3" transform="rotate(24 328 554)"/><ellipse cx="432" cy="534" rx="6" ry="3" transform="rotate(-24 432 534)"/><ellipse cx="553" cy="570" rx="7" ry="3"/><ellipse cx="808" cy="552" rx="7" ry="3" transform="rotate(28 808 552)"/><ellipse cx="912" cy="535" rx="6" ry="3"/></g>
+ <g fill="#f6c3c9" opacity=".6"><circle cx="225" cy="210" r="2"/><circle cx="372" cy="144" r="2"/><circle cx="517" cy="104" r="2"/><circle cx="891" cy="55" r="2"/><circle cx="955" cy="433" r="2"/><circle cx="67" cy="333" r="2"/></g>
+</svg>

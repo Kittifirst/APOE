@@ -4,27 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#21182d">
+    <meta name="app-build" content="wheel-logo-reset-9">
     <meta name="description" content="A Place on earth · Halloween Café — จิบกาแฟ เล่นเกม และลุ้นของขวัญในคืนฮาโลวีน">
     <title>A Place on earth · Halloween Café</title>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/base.css?v=season-motion-5">
     <link rel="stylesheet" href="styles/motion.css">
     <link rel="stylesheet" href="styles/halloween.css">
     <link rel="stylesheet" href="games/wheel/wheel.css">
     <link rel="stylesheet" href="styles/mobile.css">
+    <link rel="stylesheet" href="styles/themes.css">
+    <link rel="stylesheet" href="styles/christmas.css?v=christmas-live-4">
+    <link rel="stylesheet" href="styles/festivals.css?v=four-seasons-6">
+    <link rel="stylesheet" href="styles/branding.css?v=site-editor-8">
     <script src="app/app-config.js" defer></script>
     <script src="app/storage/shared-store.js" defer></script>
     <script src="app/storage/google-sheets-store.js" defer></script>
-    <script src="games/wheel/wheel-engine.js" defer></script>
+    <script src="app/motion-preference.js?v=season-motion-5" defer></script>
+    <script src="app/site-design.js?v=site-editor-8" defer></script>
+    <script src="app/media.js?v=site-editor-8" defer></script>
+    <script src="app/themes.js?v=wheel-logo-reset-9" defer></script>
+    <script src="app/branding.js?v=wheel-logo-reset-9" defer></script>
+    <script src="app/christmas-effects.js?v=season-motion-5" defer></script>
+    <script src="app/festival-effects.js?v=four-seasons-6" defer></script>
+    <script src="games/wheel/wheel-engine.js?v=site-editor-8" defer></script>
     <script src="games/wheel/wheel-state.js" defer></script>
     <script src="games/memory/memory-game.js" defer></script>
-    <script src="games/claw/claw-game.js" defer></script>
+    <script src="games/claw/claw-game.js?v=site-editor-8" defer></script>
     <script src="games/quiz/quiz-game.js" defer></script>
     <script src="app/bootstrap.js" defer></script>
-    <script src="app/motion.js" defer></script>
-    <script src="games/wheel/wheel-effects.js" defer></script>
+    <script src="app/motion.js?v=season-motion-5" defer></script>
+    <script src="games/wheel/wheel-effects.js?v=four-seasons-6" defer></script>
 </head>
-<body class="halloween-cafe">
+<body class="halloween-cafe" data-theme="halloween">
     <button id="connection-status" class="connection-status" type="button" aria-live="polite">กำลังเตรียมคาเฟ่…</button>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <symbol id="i-halloween-bat" viewBox="0 0 100 50"><path d="m50 17-7-12-2 14C26 3 12 5 2 15c13 2 13 12 14 18 9-7 17-1 19 7 7-3 10 0 15 8 5-8 8-11 15-8 2-8 10-14 19-7 1-6 1-16 14-18C88 5 74 3 59 19L57 5z" fill="currentColor"/><circle cx="46" cy="25" r="1.5" fill="#ffc984"/><circle cx="54" cy="25" r="1.5" fill="#ffc984"/></symbol>
@@ -146,6 +158,13 @@
             </div>
         </main>
         <footer class="app-footer"><span>A Place on earth</span><span>A little spin. A little surprise.</span></footer>
+    </section>
+    <section id="page-site-admin" class="page app-page" aria-labelledby="site-admin-title">
+        <header class="app-header"><a class="brand" href="#" data-page="page-guest">A Place on earth<span>.</span></a><nav aria-label="เมนูปรับแต่งเว็บไซต์"><button class="nav-button" data-page="page-guest">เกมทั้งหมด</button><button class="nav-button" data-page="page-admin">ตั้งค่าเกม</button><span class="nav-current">ปรับแต่งเว็บไซต์</span><span class="user-badge">ADMIN</span><button class="nav-button" data-action="logout">ออกจากระบบ <svg class="icon"><use href="#i-arrow"/></svg></button></nav></header>
+        <main id="site-design-content" class="page-content admin-content site-design-content">
+            <div class="title-row"><div><div class="eyebrow">YOUR CAFÉ · YOUR STYLE</div><h1 id="site-admin-title" class="page-title">ปรับแต่งเว็บไซต์</h1><p class="page-subtitle">จัดการชื่อร้าน โลโก้ ข้อความ และธีมของร้าน</p></div><button class="button button-secondary" data-page="page-guest">ดูหน้ารวมเกม <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+        </main>
+        <footer class="app-footer"><span>A Place on earth</span><span>Make it your café.</span></footer>
     </section>
     <section id="page-admin" class="page app-page" aria-labelledby="admin-title">
         <header class="app-header"><a class="brand" href="#" data-page="page-guest">A Place on earth<span>.</span></a><nav aria-label="เมนูแอดมิน"><button class="nav-button" data-page="page-guest">เกมทั้งหมด</button><span class="nav-current">ตั้งค่าเกม</span><span class="user-badge">ADMIN</span><button class="nav-button" data-action="logout">ออกจากระบบ <svg class="icon"><use href="#i-arrow"/></svg></button></nav></header>

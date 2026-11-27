@@ -5,7 +5,7 @@
     const trigger = document.getElementById('spin-button');
     const label = document.getElementById('spin-label');
     const dialog = document.getElementById('result-dialog');
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = window.CafeMotion || window.matchMedia('(prefers-reduced-motion: reduce)');
     const svgNamespace = 'http://www.w3.org/2000/svg';
     let awardTimer;
 
@@ -29,12 +29,16 @@
     const orb = dialog.querySelector('.result-gift');
     orb.classList.add('wheel-prize-orb');
     orb.setAttribute('aria-hidden', 'true');
-    const pumpkin = symbol('i-pumpkin', '0 0 64 64');
+    const christmas = document.body.dataset.theme === 'christmas';
+    const marks = { christmas: 'i-christmas-tree', valentine: 'i-valentine-heart', songkran: 'i-songkran-flower' };
+    const pumpkin = symbol(marks[document.body.dataset.theme] || 'i-pumpkin', '0 0 64 64');
     pumpkin.classList.add('icon');
     orb.replaceChildren(pumpkin);
-    dialog.querySelector('.dialog-content > .eyebrow').textContent = 'YOUR HALLOWEEN TREAT';
-    dialog.querySelector('#result-title').textContent = 'ฟักทองเสกโชคให้แล้ว!';
-    dialog.querySelector('.dialog-content > .micro-copy').textContent = 'ของขวัญเล็ก ๆ จากค่ำคืนที่เต็มไปด้วยเวทมนตร์';
+    if (!window.CafeThemes) {
+        dialog.querySelector('.dialog-content > .eyebrow').textContent = christmas ? 'A GIFT OF CHRISTMAS' : 'YOUR HALLOWEEN TREAT';
+        dialog.querySelector('#result-title').textContent = christmas ? 'ของขวัญใต้ต้นสนของคุณ!' : 'ฟักทองเสกโชคให้แล้ว!';
+        dialog.querySelector('.dialog-content > .micro-copy').textContent = christmas ? 'ส่งความสุขเล็ก ๆ จากคาเฟ่ของเราให้คุณในเทศกาลนี้' : 'ของขวัญเล็ก ๆ จากค่ำคืนที่เต็มไปด้วยเวทมนตร์';
+    }
 
     function motionState() {
         const active = document.getElementById('page-wheel').classList.contains('active');
@@ -83,8 +87,15 @@
         layer.className = 'wheel-treat-burst';
         layer.setAttribute('aria-hidden', 'true');
         layer.setAttribute('inert', '');
-        const shapes = [['i-pumpkin', '0 0 64 64'], ['i-halloween-candy', '0 0 64 48'], ['i-halloween-ghost', '0 0 64 72'], ['i-halloween-bat', '0 0 100 50']];
-        for (let index = 0; index < 24; index++) {
+        const festivalShapes = {
+            valentine: [['i-valentine-heart', '0 0 64 64'], ['i-valentine-rose', '0 0 64 64'], ['i-valentine-letter', '0 0 64 64']],
+            songkran: [['i-songkran-flower', '0 0 64 64'], ['i-songkran-drop', '0 0 64 64'], ['i-songkran-bowl', '0 0 64 64']]
+        };
+        const shapes = festivalShapes[document.body.dataset.theme] || (document.body.dataset.theme === 'christmas'
+            ? [['i-christmas-tree', '0 0 64 64'], ['i-christmas-gift', '0 0 64 64'], ['i-christmas-star', '0 0 64 64'], ['i-christmas-snowflake', '0 0 64 64']]
+            : [['i-pumpkin', '0 0 64 64'], ['i-halloween-candy', '0 0 64 48'], ['i-halloween-ghost', '0 0 64 72'], ['i-halloween-bat', '0 0 100 50']]);
+        const count = marks[document.body.dataset.theme] ? 32 : 24;
+        for (let index = 0; index < count; index++) {
             const piece = document.createElement('span');
             piece.className = 'wheel-treat-piece';
             const side = index % 2 ? 1 : -1;

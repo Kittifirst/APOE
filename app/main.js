@@ -10,8 +10,8 @@ const serverStorage = Boolean(window.SharedStore && window.SharedStore.mode !== 
 const STORAGE_KEY = 'all-jao-games.wheel.v2';
 const LEGACY_KEY = 'all-jao-games.wheel.v1';
 const SESSION_KEY = 'all-jao-games.wheel.session.v1';
-const PAGE_IDS = ['page-login', 'page-guest', 'page-wheel', 'page-memory', 'page-claw', 'page-quiz', 'page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin'];
-const ADMIN_PAGES = ['page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin'];
+const PAGE_IDS = ['page-login', 'page-guest', 'page-wheel', 'page-memory', 'page-claw', 'page-quiz', 'page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin', 'page-site-admin'];
+const ADMIN_PAGES = ['page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin', 'page-site-admin'];
 const $ = id => document.getElementById(id);
 const clone = value => JSON.parse(JSON.stringify(value));
 let storageMessage = '';
@@ -145,7 +145,7 @@ function goBack() {
 function switchPage(pageId, { historyMode = 'push' } = {}) {
     if (!PAGE_IDS.includes(pageId) || restoringHistory) return false;
     if (ADMIN_PAGES.includes(pageId) && !isAdmin) {
-        showToast('กรุณาเข้าสู่ระบบแอดมินเพื่อตั้งค่าเกม');
+        showToast('กรุณาเข้าสู่ระบบแอดมินเพื่อตั้งค่า');
         pageId = 'page-login';
     }
     if (activePage === pageId) return true;
@@ -229,7 +229,10 @@ async function handleLogin(event) {
         if (persistentStore.mode === 'sheets') {
             await persistentStore.login($('username').value.trim(), $('password').value);
             authenticated = true;
-        } else authenticated = $('username').value.trim() === 'admin' && $('password').value === '1234';
+        } else {
+            authenticated = $('username').value.trim() === 'admin' && $('password').value === '1234';
+            if (authenticated && persistentStore.login) persistentStore.login($('username').value.trim(), $('password').value);
+        }
     } catch (error) { showToast(error.message); }
     finally { button.disabled = false; }
     if (authenticated) {
@@ -445,6 +448,7 @@ function finishSpin(prize) {
     $('spin-button').disabled = false;
     $('spin-status').textContent = 'คุณสุ่มได้: ' + prize.label;
     $('result-prize').textContent = prize.label;
+    window.CafeMedia?.showRewardImage($('result-dialog'), prize.image || '', '.result-gift');
     $('result-dialog').showModal();
 }
 
@@ -484,6 +488,11 @@ function renderEditor() {
         ['color', 'label', 'quantity', 'weight'].forEach(field => {
             const cell = document.createElement('td');
             cell.append(createEditorInput(item, index, field, field === 'color' ? 'color' : field === 'label' ? 'text' : 'number'));
+            if (field === 'label' && window.CafeMedia) cell.append(window.CafeMedia.createImageEditor({
+                getValue: () => item.image || '', label: 'รูปของรางวัล ' + (index + 1),
+                isCurrent: () => isAdmin && draft.items.includes(item),
+                onChange: value => { if (value) item.image = value; else delete item.image; setDirty(); }, onError: showToast
+            }));
             row.append(cell);
             if (field === 'quantity') {
                 for (const className of ['stock-issued', 'stock-remaining']) {
@@ -579,6 +588,7 @@ function showSettingsErrors(errors) {
 async function saveSettings(event) {
     event.preventDefault();
     if (!isAdmin) return;
+    if (window.CafeMedia?.pending) { showToast('กรุณารอให้รูปอัปโหลดเสร็จก่อนบันทึก'); return; }
     const candidate = { equalChance: draft.equalChance, items: draft.items.map(item => ({ ...item, id: item.id.trim(), label: item.label.trim() })) };
     const validation = engine.validateSettings(candidate);
     if (!validation.valid) {
@@ -836,3 +846,4 @@ if (document.fonts && document.fonts.ready) {
 if (storageMessage) showToast(storageMessage);
 restoreSession();
 initializeNavigation();
+window.CafeThemes?.init({ store: persistentStore, isAdmin: () => isAdmin, showToast });

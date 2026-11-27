@@ -341,6 +341,7 @@
                 $('claw-result-title').textContent = 'กำลังเปิดแคปซูล…';
                 $('claw-result-prize').textContent = '';
                 $('claw-result-prize').hidden = true;
+                if (window.CafeMedia) window.CafeMedia.showRewardImage(resultDialog, '', '.capsule-reveal');
                 resultButton.disabled = true;
                 resultDialog.showModal();
                 void resultDialog.offsetWidth;
@@ -349,6 +350,7 @@
                 $('claw-result-title').textContent = 'เปิดแคปซูลแล้ว!';
                 $('claw-result-prize').textContent = result.prize.label;
                 $('claw-result-prize').hidden = false;
+                if (window.CafeMedia) window.CafeMedia.showRewardImage(resultDialog, result.prize.image || '', '.capsule-reveal');
                 resultDialog.classList.add('is-revealed');
                 resultButton.disabled = false;
                 $('claw-status').textContent = 'คุณได้รับ: ' + result.prize.label;
@@ -408,6 +410,11 @@
                 body.appendChild(row);
                 row.querySelector('[data-field="color"]').value = item.color;
                 row.querySelector('[data-field="label"]').value = item.label;
+                if (window.CafeMedia) row.querySelector('[data-field="label"]').parentElement.append(window.CafeMedia.createImageEditor({
+                    getValue: function () { return item.image || ''; }, label: 'รูปของรางวัล ' + (index + 1),
+                    isCurrent: function () { return $('page-claw-admin').classList.contains('active') && draft.items.indexOf(item) >= 0; },
+                    onChange: function (value) { if (value) item.image = value; else delete item.image; updateAdminSummary(); }, onError: toast
+                }));
                 row.querySelector('[data-field="quantity"]').value = item.quantity;
                 row.querySelector('[data-field="weight"]').value = item.weight;
             });
@@ -439,6 +446,7 @@
         }
         async function saveSettings(event) {
             event.preventDefault();
+            if (window.CafeMedia && window.CafeMedia.pending) { toast('กรุณารอให้รูปอัปโหลดเสร็จก่อนบันทึก'); return; }
             var validation = engine.validateSettings(draft);
             var belowIssued = draft.items.filter(function (item) { return Number.isInteger(item.quantity) && item.quantity < engine.issuedCount(item, state.issued); });
             var errors = validation.errors.slice();

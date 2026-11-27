@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const http = require('node:http');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-async function boot(t, cloud) {
+async function boot(t, cloud, actualConfig = false) {
     const requests = [], errors = [];
     const publicFiles = require('../scripts/public-files.cjs');
     const server = http.createServer((request, response) => {
@@ -16,7 +16,7 @@ async function boot(t, cloud) {
             requests.push(parsed.pathname);
             const name = parsed.pathname.replace(/^\/my-cafe\//, '');
             if (!publicFiles.includes(name)) { response.writeHead(404).end(); return; }
-            const source = name === 'app/app-config.js'
+            const source = name === 'app/app-config.js' && !actualConfig
                 ? 'window.JAO_CONFIG = ' + JSON.stringify({
                     googleSheetsUrl: cloud ? 'https://script.google.com/macros/s/test/exec' : ''
                 }) + ';'
@@ -64,5 +64,25 @@ test('failed cloud bootstrap still opens the interface and blocks unsaved stock 
     w.document.querySelector('.continue-guest-button').click();
     w.document.querySelector('#page-guest [data-page="page-wheel"]').click();
     assert.equal(w.document.getElementById('spin-button').disabled, true);
+    assert.deepEqual(errors, []);
+});
+
+test('actual localhost config starts an isolated demo and permits saving a theme without Apps Script', async t => {
+    const { w, errors } = await boot(t, false, true);
+    const $ = id => w.document.getElementById(id);
+    assert.equal(w.SharedStore.mode, 'demo');
+    assert.equal(w.JAO_CONFIG.googleSheetsUrl, '');
+    $('username').value = 'admin'; $('password').value = '1234';
+    $('login-form').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    assert.equal(w.document.querySelector('.page.active').id, 'page-admin');
+    const christmas = w.document.querySelector('[name="cafe-theme"][value="christmas"]');
+    assert.equal(christmas.disabled, false);
+    christmas.click();
+    assert.equal($('save-theme').disabled, false);
+    $('save-theme').click();
+    await Promise.resolve();
+    assert.equal(w.document.body.dataset.theme, 'christmas');
+    assert.equal(JSON.parse(w.localStorage.getItem('all-jao-games.site.v1')).theme, 'christmas');
+    assert.doesNotMatch($('theme-status').textContent, /อ่านธีมร้านไม่ได้/);
     assert.deepEqual(errors, []);
 });

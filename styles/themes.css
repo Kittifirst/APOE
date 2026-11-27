@@ -1,0 +1,175 @@
+/* The shop's selected season is shared by the lobby and all four games. */
+body {
+    --night: #120d1d; --night-panel: #21162e; --night-soft: #30213c;
+    --night-ink: #fff0d8; --night-muted: #c0afcb; --night-line: #51354e;
+    --festive: #ffae60; --festive-bright: #ffbf80; --festive-secondary: #c4a1de;
+    --season-symbol: '✦'; --season-card: '☾';
+    --scene-glow: #48244f55; --scene-warmth: #66372024;
+}
+body[data-theme="christmas"] {
+    --cream: #f7f3e8; --paper: #fffdf5; --ink: #213b32; --muted: #66796f;
+    --orange: #a63d35; --orange-dark: #872d28; --line: #d9dfce; --soft: #edf0e4;
+    --sage: #28694e; --plum: #102f29;
+    --night: #0b211d; --night-panel: #12382e; --night-soft: #1c483a;
+    --night-ink: #fff5dc; --night-muted: #bfd2c3; --night-line: #3d6250;
+    --festive: #f2ce86; --festive-bright: #ffe1a4; --festive-secondary: #aad4b6;
+    --season-symbol: '✧'; --season-card: '❄';
+    --scene-glow: #3d785455; --scene-warmth: #ab744524;
+}
+.theme-panel { padding: 28px; margin-bottom: 26px; scroll-margin-top: 20px; }
+.theme-panel .section-heading { gap: 16px; flex-wrap: wrap; }
+.theme-panel h2 { font-size: 23px; margin: 5px 0; }
+.theme-scope { font-size: 11px; color: var(--muted); padding: 7px 12px; border: 1px solid var(--line); border-radius: 30px; }
+.theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border: 0; padding: 0; margin: 22px 0; min-width: 0; }
+.theme-option { position: relative; overflow: hidden; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 18px; cursor: pointer; }
+.theme-option.is-selected { border-color: var(--orange); box-shadow: 0 0 0 3px var(--soft); }
+.theme-option:focus-within { outline: 3px solid var(--orange); outline-offset: 4px; }
+.theme-option input { position: absolute; z-index: 1; top: 15px; right: 15px; width: 20px; height: 20px; accent-color: var(--orange); }
+.theme-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 174px; color: #f9cf94; background: radial-gradient(ellipse at 50% 90%, #643746, #21182d 80%); }
+[data-preset="christmas"] .theme-preview { background: radial-gradient(ellipse at 50% 90%, #326b4d, #102f29 80%); color: #f3d79f; }
+.theme-preview svg { width: 64px; height: 64px; filter: drop-shadow(0 5px 15px #0003); }
+.theme-preview-stars { letter-spacing: 12px; font-size: 15px; opacity: .7; }
+.theme-preview-caption { font-size: 9px; letter-spacing: 2px; font-weight: 800; }
+.theme-option-copy { display: flex; flex-direction: column; gap: 7px; padding: 18px; }
+.theme-option-copy strong { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font: 700 21px 'Fraunces',serif; }
+.theme-option-copy small { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.theme-current { font: 600 10px 'Noto Sans Thai',sans-serif; padding: 4px 8px; border-radius: 20px; background: var(--soft); color: var(--sage); }
+.theme-actions { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+.theme-actions .button { flex-shrink: 0; }
+
+/* Midnight carnival stages, with the same depth and warmth as the wheel. */
+body :is(#page-memory, #page-claw, #page-quiz),
+body :is(#memory-result-dialog, #claw-result-dialog) {
+    color-scheme: dark; --cream: var(--night); --paper: var(--night-panel);
+    --ink: var(--night-ink); --muted: var(--night-muted); --line: var(--night-line);
+    --soft: var(--night-soft); --sage: var(--festive-secondary);
+    --orange: var(--festive); --orange-dark: var(--festive-bright); color: var(--ink);
+}
+body :is(#page-memory, #page-claw, #page-quiz) {
+    background: radial-gradient(ellipse at 12% 20%, var(--scene-glow), transparent 45%), radial-gradient(ellipse at 90% 80%, var(--scene-warmth), transparent 50%), var(--night);
+}
+body :is(#page-memory, #page-claw, #page-quiz) .app-header { background: var(--night); border-color: var(--night-line); }
+body :is(#page-memory, #page-claw, #page-quiz) .page-title { color: var(--night-ink); }
+body :is(#page-memory, #page-claw, #page-quiz) .eyebrow { color: var(--festive-secondary); }
+body :is(#page-memory, #page-claw, #page-quiz) .game-tabs { background: var(--night-panel); border-color: var(--night-line); }
+body :is(#page-memory, #page-claw, #page-quiz) .game-tab { color: var(--night-muted); }
+body :is(#page-memory, #page-claw, #page-quiz) .tab-indicator { background: var(--night-line); }
+body :is(#page-memory, #page-claw, #page-quiz) .button-primary { background: var(--festive); color: var(--night); border-color: var(--festive); box-shadow: 0 4px 0 #0003; }
+body :is(#page-memory, #page-claw, #page-quiz) .button-primary:hover { background: var(--festive-bright); }
+body :is(#page-memory, #page-claw, #page-quiz) .button-secondary { background: var(--night-soft); color: var(--night-ink); border-color: var(--night-line); }
+body :is(#page-memory, #page-claw, #page-quiz) .game-tab:not(.selected):hover { background: var(--night-line); color: var(--night-ink); }
+body :is(#page-memory, #page-claw, #page-quiz) .app-footer span:last-child { color: var(--night-muted); }
+.season-game-banner { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 22px; padding: 13px 18px; border: 1px solid var(--night-line); border-radius: 12px; background: var(--night-panel); color: var(--festive); font-size: 10px; font-weight: 800; letter-spacing: 3px; text-align: center; }
+.season-banner-icon { width: 24px; height: 24px; flex-shrink: 0; }
+.festival-stage { position: relative; isolation: isolate; }
+.festival-scene { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: -1; }
+.festival-emblem { position: absolute; bottom: -8px; right: -8px; width: 105px; height: 105px; opacity: .1; transform: rotate(-12deg); }
+.festival-ghost { position: absolute; left: -10px; bottom: 15%; width: 75px; height: 85px; opacity: .06; transform: rotate(12deg); }
+.festival-web { position: absolute; top: 0; right: 0; width: 110px; height: 110px; transform: scaleX(-1); color: var(--festive-secondary); opacity: .13; }
+body[data-theme="christmas"] :is(.festival-web, .festival-ghost) { display: none; }
+body[data-theme="christmas"] .festival-scene { background: radial-gradient(circle, #f5dd9c55 0 1px, transparent 2px) 0 0 / 97px 83px; }
+body .memory-stage { position: relative; background: radial-gradient(ellipse at top, var(--scene-glow), transparent 70%), var(--night-panel); border-color: var(--night-line); box-shadow: inset 0 0 0 5px var(--night), 0 20px 60px #0003; border-radius: 24px; }
+body .memory-card-back { font-size: 0; background: radial-gradient(circle at 50% 45%, #70467e, #35213f); border-color: #9f708c; box-shadow: 0 5px 15px #0003; }
+body .memory-card-back::before { content: var(--season-card); font: 700 clamp(24px, 5vw, 48px) 'Fraunces',serif; color: var(--festive); text-shadow: 0 0 20px #f5c07a44; }
+body .memory-card-back::after { border-color: #d5b88755; }
+body .memory-card.is-matched .memory-card-front { box-shadow: 0 0 0 3px var(--festive-secondary), 0 0 22px #d7b87a33; }
+body .claw-machine { background: var(--night-panel); border-color: var(--night-line); box-shadow: 0 20px 65px #0004, 0 0 40px var(--scene-warmth); }
+body .claw-marquee { background: linear-gradient(120deg, #442651, #25182f); border-color: var(--festive); color: var(--night-ink); }
+body .claw-cabinet { background: radial-gradient(ellipse at 50% 100%, #79504755, transparent 70%), linear-gradient(140deg, #382344, #171122); border-color: #51394e; }
+body .claw-cabinet::after { background: radial-gradient(circle at 20% 20%, #ffe0a133 0 2px, transparent 3px), radial-gradient(circle at 80% 40%, #ffe0a133 0 2px, transparent 3px), linear-gradient(110deg,#fff1 0 8%,transparent 8% 70%,#fff1 70% 73%,transparent 73%); background-size: 75px 110px, 110px 140px, auto; }
+body .claw-console { background: var(--night-panel); border-color: var(--night-line); }
+body .claw-status-wrap p { color: var(--night-ink); }
+body .claw-control { background: var(--night-line); box-shadow: 0 6px 0 #0005; }
+body .claw-drop { background: var(--festive); color: var(--night); box-shadow: 0 7px 0 #6e432e; }
+body .claw-stock-count { color: var(--night-ink); background: var(--night-panel); border-color: var(--night-line); }
+body #page-quiz .panel { background: radial-gradient(ellipse at top, var(--scene-glow), transparent 80%), var(--night-panel); border-color: var(--night-line); box-shadow: 0 15px 40px #0002; }
+body #page-quiz .quiz-choice { background: var(--night-soft); }
+body #page-quiz .quiz-choice:has(input:checked) { border-color: var(--festive); background: var(--night-line); box-shadow: 0 0 0 1px var(--festive); }
+body #page-quiz .quiz-choice:has(input:focus-visible) { outline: 3px solid var(--festive); outline-offset: 3px; }
+body #page-quiz .quiz-choice-marker, body #page-quiz .quiz-sort-note { background: var(--night-soft); color: var(--festive-secondary); }
+body #page-quiz .quiz-choice:has(input:checked) .quiz-choice-marker { background: var(--festive); color: var(--night); }
+body #page-quiz :is(.quiz-clock strong, .quiz-rank-number, .quiz-result-stats strong) { color: var(--festive); }
+body #page-quiz .quiz-progress-track { background: var(--night-soft); }
+body #page-quiz .quiz-progress-track span { background: var(--festive); }
+body #page-quiz .quiz-rank-row:first-child { background: var(--night-soft); }
+body #page-quiz .quiz-rank-row:hover { background: var(--night-line); }
+body #page-quiz .editor-input { background: var(--night-soft); color: var(--night-ink); }
+body #page-quiz .editor-input::placeholder { color: var(--night-muted); }
+body #page-quiz .delete-error { color: #ffb5a4 !important; }
+body #claw-result-dialog { background: radial-gradient(ellipse at top, var(--scene-glow), transparent 75%), var(--night-panel); border-color: var(--night-line); box-shadow: 0 0 0 5px var(--night), 0 22px 80px #0007; }
+body #claw-result-dialog .button-primary { background: var(--festive); color: var(--night); border-color: var(--festive); }
+body #claw-result-dialog :is(.eyebrow, .result-label, .capsule-gift) { color: var(--festive); }
+
+/* Christmas: evergreen, candlelight and a tiny snow-covered village. */
+body[data-theme="christmas"] .hero-landscape { background: radial-gradient(ellipse at 60% 30%, #38644c, #102f29 75%); }
+body[data-theme="christmas"] .hero-landscape > span { background: #f4d998; box-shadow: 0 0 90px #f5d29933; }
+body[data-theme="christmas"] .hero-landscape > span::after { display: none; }
+body[data-theme="christmas"] .hero-landscape::before { background: #284a3d; }
+body[data-theme="christmas"] .hero-landscape::after { background: #446450; }
+body[data-theme="christmas"] :is(.cafe-ghost, .cafe-pumpkin, .scene-bat) { display: none; }
+body[data-theme="christmas"] .halloween-scene::before { content: ''; position: absolute; width: 165px; height: 220px; left: 14%; bottom: 28px; background: radial-gradient(circle at 36% 55%, #f3d28b 0 4px, transparent 5px), radial-gradient(circle at 65% 72%, #ec8d78 0 5px, transparent 6px), repeating-linear-gradient(20deg, transparent 0 35px, #e4c784 37px 40px, transparent 42px 60px), #438365; clip-path: polygon(50% 0, 78% 35%, 66% 35%, 92% 65%, 77% 65%, 100% 95%, 55% 95%, 55% 100%, 45% 100%, 45% 95%, 0 95%, 23% 65%, 8% 65%, 34% 35%, 22% 35%); }
+body[data-theme="christmas"] .halloween-scene::after { content: ''; position: absolute; width: 95px; height: 75px; bottom: 24px; left: 49%; border-radius: 5px; background: linear-gradient(90deg, transparent 43%, #f4d291 43% 57%, transparent 57%), linear-gradient(transparent 21%, #f4d291 21% 32%, transparent 32%), #b75146; transform: rotate(8deg); box-shadow: 0 12px 20px #0003; }
+body[data-theme="christmas"] .cafe-cup { background: #edd3a5; box-shadow: inset -10px 0 #c9ac7b; }
+body[data-theme="christmas"] .cafe-cup::before { border-color: #c9ac7b; }
+body[data-theme="christmas"] :is(.page-title, .welcome-heading, .game-card-content h2) { color: var(--ink); }
+body[data-theme="christmas"] .season-pill { color: #844037; background: #f1e5d2; border-color: #ddc7a9; }
+body[data-theme="christmas"] .continue-guest-button { background: #a63d35; border-color: #a63d35; box-shadow: 0 5px 0 #702a25; }
+body[data-theme="christmas"] .continue-guest-button:hover { background: #872d28; }
+body[data-theme="christmas"] .primary-login-button { color: #315c45; border-color: #bdcdbb; }
+body[data-theme="christmas"] .app-header { background: #102f29; border-color: #375c48; }
+body[data-theme="christmas"] .app-header .nav-button { color: #d0dfcd; }
+body[data-theme="christmas"] .app-header .nav-current { color: #f2ce86; }
+body[data-theme="christmas"] .lobby-season { color: #37734f; }
+body[data-theme="christmas"] #page-guest :is(.eyebrow, .card-link) { color: #8e3d32; }
+body[data-theme="christmas"] .game-art { background: #d9e5d2; }
+body[data-theme="christmas"] .memory-art { background: #e9d5cb; }
+body[data-theme="christmas"] .claw-art { background: #c5dbd2; }
+body[data-theme="christmas"] .quiz-art { background: #efe0bb; }
+body[data-theme="christmas"] .mini-wheel { background: repeating-conic-gradient(#387759 0deg 45deg, #f0d3a0 45deg 90deg, #b75547 90deg 135deg, #d9e6d0 135deg 180deg); border-color: #ffedc7; }
+body[data-theme="christmas"] .memory-art-grid span { background: #397051; border-color: #f9f1dc; }
+body[data-theme="christmas"] .memory-art-grid span:nth-child(2), body[data-theme="christmas"] .memory-art-grid span:nth-child(3) { background: #bc6353; }
+body[data-theme="christmas"] :is(.game-tab.selected, .tab-indicator) { background: #37634d; }
+body[data-theme="christmas"] .game-tabs { background: #e8ecdf; border-color: #ccd6c4; }
+body[data-theme="christmas"] .button-primary { background: var(--orange); border-color: var(--orange); }
+body[data-theme="christmas"] .button-primary:hover { background: var(--orange-dark); }
+body[data-theme="christmas"] .memory-card-back { background: radial-gradient(circle at 50% 45%, #42775a, #153f30); border-color: #8fae88; }
+body[data-theme="christmas"] .claw-marquee { background: linear-gradient(120deg, #315d46, #12382e); }
+body[data-theme="christmas"] .claw-cabinet { background: radial-gradient(ellipse at 50% 100%, #678a4f55, transparent 70%), linear-gradient(140deg, #264d3d, #0b211d); border-color: #42654d; }
+body[data-theme="christmas"] :is(#page-wheel, #result-dialog) {
+    --cream: var(--night); --paper: var(--night-panel); --ink: var(--night-ink); --muted: var(--night-muted);
+    --orange: var(--festive); --orange-dark: var(--festive-bright); --line: var(--night-line); --soft: var(--night-soft);
+    background: radial-gradient(ellipse at 15% 24%, #3d785455, transparent 45%), var(--night); color: var(--ink);
+}
+body[data-theme="christmas"] #page-wheel .app-header { background: #0b211de8; border-color: #42654d; }
+body[data-theme="christmas"] #page-wheel :is(.eyebrow, .page-subtitle, .micro-copy) { color: var(--night-muted); }
+body[data-theme="christmas"] #page-wheel .page-title { color: #fff0cd; }
+body[data-theme="christmas"] #page-wheel .game-tabs { background: var(--night-panel); border-color: var(--night-line); }
+body[data-theme="christmas"] #page-wheel .game-tab { color: var(--night-ink); }
+body[data-theme="christmas"] #page-wheel .tab-indicator { background: var(--night-line); }
+body[data-theme="christmas"] #page-wheel .wheel-stage { background: radial-gradient(ellipse at 50% 35%, #42755366, transparent 70%), linear-gradient(160deg, #173f31, #0b211d); border-color: #b69a626e; box-shadow: inset 0 0 0 5px #0b211d, inset 0 0 0 6px #a7b58350, 0 25px 80px #0004; }
+body[data-theme="christmas"] .wheel-spell-badge { background: #12382e; color: #f2d393; border-color: #bea36a77; letter-spacing: 2px; }
+body[data-theme="christmas"] :is(.wheel-cobweb, .wheel-bat, .wheel-ghost, .wheel-landscape) { display: none; }
+body[data-theme="christmas"] .wheel-haunting::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, #ffedc5aa 0 1px, transparent 2px), radial-gradient(circle at 70% 65%, #fff8 0 1.5px, transparent 2.5px); background-size: 69px 89px, 113px 137px; opacity: .5; }
+body[data-theme="christmas"] .wheel-haunting::before { content: ''; position: absolute; inset: auto 0 0; height: 27%; background: linear-gradient(145deg, transparent 50%, #295340 51%) 0 0 / 80px 100% repeat-x; opacity: .65; }
+body[data-theme="christmas"] .ritual-orbit { border-color: #c8c19377; }
+body[data-theme="christmas"] .ritual-orbit > span { background: #12382e; color: #f1d99e; }
+body[data-theme="christmas"] #page-wheel .wheel-ritual > .wheel-frame { border-color: #b75348; background: #102f29; box-shadow: 0 0 0 3px #10271f, 0 0 0 5px #f0d69c, 0 0 35px #f3d69222, 0 18px 35px #0005; }
+body[data-theme="christmas"] #page-wheel .wheel-hub { background: radial-gradient(circle at 50% 30%, #3c6e4b, #12382e 75%); border-color: #e0c98d; }
+body[data-theme="christmas"] #result-dialog { background: radial-gradient(ellipse at top, #42644966, transparent 70%), #12382e; border-color: #b6a57599; box-shadow: 0 0 0 5px #12382e, 0 0 0 6px #c5b17b66, 0 24px 80px #0008; }
+body[data-theme="christmas"] #result-dialog .wheel-prize-orb { background: radial-gradient(circle, #577a4155, #12382e 70%); }
+body[data-theme="christmas"] #result-dialog .button-primary { background: #efd39b; color: #12382e; border-color: #f7dfa9; box-shadow: 0 5px 0 #8b6b3d; }
+body[data-theme="christmas"] #result-dialog :is(.eyebrow, .micro-copy) { color: #c5d8bd; }
+body[data-theme="christmas"] #result-dialog .result-label { color: #f3d694; }
+@media (max-width: 700px) {
+    .theme-panel { padding: 20px 16px; }
+    .theme-options { gap: 10px; }
+    .theme-preview { min-height: 150px; }
+    .theme-preview-caption { font-size: 7px; letter-spacing: 1px; }
+    .theme-option-copy { padding: 12px; }
+    .theme-option-copy strong { font-size: 19px; }
+    .theme-option-copy small { font-size: 11px; }
+    .theme-actions { flex-direction: column; align-items: stretch; }
+    .theme-actions .button { justify-content: center; }
+    .season-game-banner { gap: 10px; font-size: 8px; letter-spacing: 1.8px; }
+}
+@media (max-width: 360px) { .theme-options { grid-template-columns: 1fr; } }

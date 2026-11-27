@@ -8,7 +8,7 @@ const { CentralStore } = require('./central-store.cjs');
 const publicFiles = require('../scripts/public-files.cjs');
 
 const root = path.resolve(__dirname, '..');
-const contentTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const contentTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const files = new Map([
     ['/', ['index.html', 'text/html; charset=utf-8']],
     ...publicFiles.map(name => ['/' + name, [name, contentTypes[path.extname(name)]]])
@@ -24,7 +24,7 @@ return http.createServer((request, response) => {
     let pathname;
     try { pathname = new URL(request.url, 'http://localhost').pathname; }
     catch { response.writeHead(400).end(); return; }
-    const stateMatch = /^\/api\/state\/(wheel|claw|memory|quiz)$/.exec(pathname);
+    const stateMatch = /^\/api\/state\/(wheel|claw|memory|quiz|site)$/.exec(pathname);
     if (pathname === '/api/versions' && request.method === 'GET') {
         sendJson(response, 200, store.versions());
         return;
@@ -33,6 +33,9 @@ return http.createServer((request, response) => {
         const key = stateMatch[1];
         if (request.method === 'GET') { sendJson(response, 200, store.get(key)); return; }
         if (request.method !== 'PUT') { sendJson(response, 405, { error: 'Method not allowed' }); return; }
+        if (key === 'site' && request.headers.authorization !== 'Basic ' + Buffer.from('admin:1234').toString('base64')) {
+            sendJson(response, 401, { error: 'กรุณาเข้าสู่ระบบผู้ดูแลร้านอีกครั้ง' }); return;
+        }
         const origin = request.headers.origin;
         if (origin && origin !== 'http://' + request.headers.host) { sendJson(response, 403, { error: 'Invalid origin' }); return; }
         if (!String(request.headers['content-type'] || '').startsWith('application/json')) { sendJson(response, 415, { error: 'JSON required' }); return; }

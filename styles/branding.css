@@ -1,0 +1,40 @@
+.branding-panel { padding: 28px; margin-bottom: 26px; scroll-margin-top: 20px; }
+.branding-panel .section-heading { gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.branding-panel h2 { font-size: 23px; margin: 5px 0; }
+.branding-identity { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(250px, 1.2fr); gap: 28px; align-items: start; }
+.branding-identity .editor-input { height: 44px; font-size: 15px; }
+.branding-help { margin: 22px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.branding-copy-group { border-top: 1px solid var(--line); }
+.branding-copy-group:last-child { border-bottom: 1px solid var(--line); }
+.branding-copy-group summary { padding: 14px 3px; cursor: pointer; font-size: 14px; font-weight: 700; }
+.branding-copy-group summary:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.branding-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; padding: 4px 0 22px; }
+.branding-fields textarea { min-height: 90px; resize: vertical; line-height: 1.7; padding-block: 9px; }
+.branding-copy-input { font: inherit; font-size: 13px; min-height: 40px; }
+.branding-copy-input::placeholder { opacity: .65; color: var(--muted); }
+.branding-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
+.branding-actions > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.branding-actions .micro-copy { max-width: 300px; line-height: 1.8; }
+.prize-image-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.prize-image-thumb { display: block; width: 44px; height: 44px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fffdf7; }
+#brand-logo-editor .prize-image-thumb { width: 80px; height: 80px; }
+.image-upload-button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); color: var(--ink); font-size: 11px; font-weight: 700; overflow: hidden; cursor: pointer; }
+.image-upload-button:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+.image-file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.image-remove-button { min-height: 32px; padding: 5px 7px; border: 0; border-radius: 6px; color: #a34a3b; background: transparent; font-size: 11px; }
+.image-remove-button:hover { background: #fae9df; }
+.image-upload-status { width: 100%; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.wheel-hub .wheel-brand-logo { position: absolute; inset: 8% 12% 26%; width: 76%; height: 66%; object-fit: contain; border-radius: 10%; pointer-events: none; }
+.wheel-hub:not(:has(small)) .wheel-brand-logo { inset: 10%; width: 80%; height: 80%; }
+.wheel-hub.has-brand-logo small { position: absolute; bottom: 8%; left: 5%; width: 90%; text-align: center; }
+.custom-prize-image { display: block; width: min(100%, 280px); max-height: 240px; object-fit: contain; margin: 9px auto 17px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); }
+.result-dialog.has-prize-image .dialog-content { gap: 12px; }
+@media (max-width: 700px) {
+    .branding-panel { padding: 20px 16px; }
+    .branding-identity, .branding-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .branding-actions { flex-direction: column; align-items: stretch; }
+    .branding-actions > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .branding-actions .button { width: 100%; min-width: 0; padding-inline: 10px; font-size: 12px; }
+    .branding-actions #save-branding { grid-column: 1 / -1; grid-row: 1; }
+    .custom-prize-image { width: min(100%, 230px); max-height: 210px; }
+}

@@ -89,11 +89,83 @@ function client(server, options = {}) {
 
 test('Apps Script initializes four durable game states and setup preserves existing awards', () => {
     const server = backend();
-    assert.deepEqual(Object.keys(server.call({ action: 'snapshot' }).states).sort(), ['claw', 'memory', 'quiz', 'wheel']);
+    assert.deepEqual(Object.keys(server.call({ action: 'snapshot' }).states).sort(), ['claw', 'memory', 'quiz', 'site', 'wheel']);
     const first = server.call({ action: 'draw', game: 'wheel', requestId: randomUUID() });
     assert.equal(first.ok, true);
     server.context.setup();
     assert.equal(server.call({ action: 'get', game: 'wheel' }).value.logs.length, 1);
+});
+
+test('shop theme is shared between clients, requires admin and rejects stale or invalid changes', async () => {
+    const server = backend();
+    const a = client(server), b = client(server), key = 'all-jao-games.site.v1';
+    await Promise.all([a.ready, b.ready]);
+    const christmas = JSON.stringify({ version: 1, theme: 'christmas' });
+    await assert.rejects(a.setItem(key, christmas), /เข้าสู่ระบบ/);
+    await a.login('admin', 'test-password');
+    await a.setItem(key, christmas);
+    assert.equal(JSON.parse(a.getItem(key)).theme, 'christmas');
+    await b.login('admin', 'test-password');
+    await assert.rejects(b.setItem(key, JSON.stringify({ version: 1, theme: 'halloween' })), /เครื่องอื่น/);
+    assert.equal(JSON.parse(b.getItem(key)).theme, 'christmas');
+    await assert.rejects(b.setItem(key, JSON.stringify({ version: 1, theme: 'unknown' })), /ไม่ถูกต้อง/);
+    server.context.setup();
+    const c = client(server); await c.ready;
+    assert.equal(JSON.parse(c.getItem(key)).theme, 'christmas');
+    assert.equal(server.call({ action: 'get', game: 'wheel' }).value.logs.length, 0);
+});
+
+test('Valentine and Songkran are durable shared themes protected by admin authentication', async () => {
+    const server = backend(), owner = client(server), key = 'all-jao-games.site.v1';
+    await owner.ready;
+    for (const theme of ['valentine', 'songkran']) await assert.rejects(owner.setItem(key, JSON.stringify({ version: 1, theme })), /เข้าสู่ระบบ/);
+    await owner.login('admin', 'test-password');
+    for (const theme of ['valentine', 'songkran']) {
+        await owner.setItem(key, JSON.stringify({ version: 1, theme }));
+        const guest = client(server); await guest.ready;
+        assert.equal(JSON.parse(guest.getItem(key)).theme, theme);
+        assert.equal(server.call({ action: 'get', game: 'wheel' }).value.logs.length, 0);
+    }
+    server.context.setup();
+    assert.equal(server.call({ action: 'get', game: 'site' }).value.theme, 'songkran');
+});
+
+test('large shop logos migrate from legacy properties into chunked storage and failed publication preserves appearance', () => {
+    const server = backend(), token = server.call({ action: 'login', username: 'admin', password: 'test-password' }).token;
+    const legacy = { value: { version: 1, theme: 'christmas' }, version: 4 };
+    server.properties.set('CAFE_APPEARANCE', JSON.stringify(legacy));
+    assert.deepEqual(server.call({ action: 'get', game: 'site' }).value, legacy.value);
+    const value = { ...legacy.value, branding: { name: 'ร้านใหม่', logo: 'data:image/webp;base64,' + 'A'.repeat(120000) }, copy: { lobbyTitle: 'มาเล่นกัน' } };
+    const request = { action: 'put', game: 'site', version: 4, token, value };
+    server.failPublish(true);
+    assert.equal(server.call(request).ok, false);
+    assert.deepEqual(server.call({ action: 'get', game: 'site' }).value, legacy.value);
+    server.failPublish(false);
+    assert.equal(server.call(request).ok, true);
+    const committed = server.call({ action: 'get', game: 'site' });
+    assert.deepEqual(committed.value, value); assert.equal(committed.version, 5);
+    assert.ok(server.sheets.get('jao_site').getRange(2, 5).getValue() > 1);
+    server.failPublish(true);
+    assert.equal(server.call({ ...request, version: 5, value: { ...value, theme: 'halloween' } }).ok, false);
+    assert.deepEqual(server.call({ action: 'get', game: 'site' }), committed);
+    server.failPublish(false); server.context.setup();
+    assert.deepEqual(server.call({ action: 'get', game: 'site' }), committed);
+    assert.equal(server.call({ ...request, version: 5, token: undefined }).code, 401);
+    assert.equal(server.call(request).code, 409);
+});
+
+test('wheel and claw draw responses include prize photos and retries consume only one unit', () => {
+    const server = backend(), token = server.call({ action: 'login', username: 'admin', password: 'test-password' }).token;
+    for (const game of ['wheel', 'claw']) {
+        const current = server.call({ action: 'get', game });
+        current.value.settings.items = [{ ...current.value.settings.items[0], quantity: 2, image: 'data:image/png;base64,YQ==' }];
+        assert.equal(server.call({ action: 'put', game, token, version: current.version, value: current.value }).ok, true);
+        const id = randomUUID(), award = server.call({ action: 'draw', game, requestId: id });
+        assert.equal(award.prize.image, current.value.settings.items[0].image);
+        const replay = server.call({ action: 'draw', game, requestId: id });
+        assert.equal(replay.prize.image, award.prize.image); assert.equal(replay.value.logs.length, 1);
+        assert.equal(replay.value.issued[award.prize.id], 1);
+    }
 });
 
 test('server draws cannot oversell, retrying an ID returns the same award, and lock contention rejects writes', () => {

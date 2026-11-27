@@ -12,6 +12,7 @@
   var MAX_SEGMENTS = 60;
   var MAX_WEIGHT = 1000;
   var MAX_QUANTITY = 999999;
+  var MAX_PRIZE_IMAGE_LENGTH = 100000;
   var DEFAULT_SETTINGS = Object.freeze({
     equalChance: false,
     items: Object.freeze([
@@ -71,6 +72,9 @@
       if (typeof item.color !== 'string' || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(item.color)) {
         errors.push(prefix + 'สีต้องเป็นรหัส Hex เช่น #C47C54');
       }
+      if (item.image !== undefined && (typeof item.image !== 'string' || (item.image !== '' && (item.image.length > MAX_PRIZE_IMAGE_LENGTH || !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(item.image))))) {
+        errors.push(prefix + 'รูปของรางวัลไม่ถูกต้องหรือมีขนาดใหญ่เกินไป');
+      }
     });
 
     if (errors.length === 0 && !settings.equalChance && totalWeight <= 0) {
@@ -107,7 +111,7 @@
     items.forEach(function (item, itemIndex) {
       var remaining = remainingCount(item, issued);
       if (!remaining) return;
-      segments.push({
+      var segment = {
         id: item.id.trim(),
         label: item.label.trim(),
         color: item.color,
@@ -116,7 +120,9 @@
         remaining: remaining,
         itemIndex: itemIndex,
         index: segments.length
-      });
+      };
+      if (item.image) segment.image = item.image;
+      segments.push(segment);
     });
     return segments;
   }
@@ -214,6 +220,7 @@
     MAX_SEGMENTS: MAX_SEGMENTS,
     MAX_WEIGHT: MAX_WEIGHT,
     MAX_QUANTITY: MAX_QUANTITY,
+    MAX_PRIZE_IMAGE_LENGTH: MAX_PRIZE_IMAGE_LENGTH,
     issuedCount: issuedCount,
     remainingCount: remainingCount,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,

@@ -2,7 +2,7 @@
     'use strict';
     let previousTab = null;
     const animations = new Set();
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedMotion = window.CafeMotion || window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const games = [
         ['page-wheel', 'page-admin', '01 · วงล้อสุ่ม'],

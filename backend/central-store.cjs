@@ -7,23 +7,26 @@ const ledger = require('../games/wheel/wheel-state.js');
 const memory = require('../games/memory/memory-game.js');
 const claw = require('../games/claw/claw-game.js');
 const quiz = require('../games/quiz/quiz-game.js');
+const siteDesign = require('../app/site-design.js');
 
 const validators = {
     wheel: ledger.validate,
     claw: ledger.validate,
     memory: memory.validate,
-    quiz: quiz.validateState
+    quiz: quiz.validateState,
+    site: siteDesign.validate
 };
 
 function initialData() {
     return {
         schema: 1,
-        versions: { wheel: 0, claw: 0, memory: 0, quiz: 0 },
+        versions: { wheel: 0, claw: 0, memory: 0, quiz: 0, site: 0 },
         states: {
             wheel: ledger.create(wheelEngine.DEFAULT_SETTINGS),
             claw: ledger.create(claw.DEFAULT_SETTINGS),
             memory: memory.createDefault(),
-            quiz: { questions: quiz.DEFAULT_QUESTIONS, players: [] }
+            quiz: { questions: quiz.DEFAULT_QUESTIONS, players: [] },
+            site: { version: 1, theme: 'halloween' }
         }
     };
 }
@@ -40,6 +43,11 @@ class CentralStore {
         fs.mkdirSync(directory, { recursive: true });
         if (fs.existsSync(this.file)) {
             this.data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+            // Older installations have no shop appearance record yet.
+            if (this.data.states && this.data.versions && !Object.hasOwn(this.data.states, 'site') && !Object.hasOwn(this.data.versions, 'site')) {
+                this.data.states.site = { version: 1, theme: 'halloween' };
+                this.data.versions.site = 0;
+            }
             if (!validDatabase(this.data)) throw new Error('Central game data is invalid: ' + this.file);
         } else {
             this.data = initialData();

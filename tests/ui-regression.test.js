@@ -8,7 +8,7 @@ const { JSDOM } = require('jsdom');
 
 function fixture(t, options = {}) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
-    const dom = new JSDOM(html, { url: 'http://localhost:4173', runScripts: 'dangerously', pretendToBeVisual: true });
+    const dom = new JSDOM(html, { url: options.url || 'http://localhost:4173', runScripts: 'dangerously', pretendToBeVisual: true });
     const w = dom.window;
     t.after(() => w.close());
     const errors = [];
@@ -42,6 +42,7 @@ function fixture(t, options = {}) {
                 const record = options.shared[this.game];
                 if (this.method === 'GET') { this.status = 200; this.responseText = JSON.stringify(record); return; }
                 const proposed = JSON.parse(body);
+                options.beforePut?.(this.game, options.shared);
                 if (proposed.version !== record.version) { this.status = 409; this.responseText = JSON.stringify({ error: 'ข้อมูลเปลี่ยนจากเครื่องอื่น กรุณาลองอีกครั้ง' }); return; }
                 options.shared[this.game] = { value: proposed.value, version: record.version + 1 };
                 this.status = 200; this.responseText = JSON.stringify({ version: record.version + 1 });
@@ -50,7 +51,7 @@ function fixture(t, options = {}) {
         w.fetch = async () => ({ ok: true, json: async () => Object.fromEntries(Object.entries(options.shared).map(([key, value]) => [key, value.version])) });
     }
     if (options.setup) options.setup(w);
-    for (const file of [...(options.shared ? ['app/storage/shared-store.js'] : []), 'games/wheel/wheel-engine.js', 'games/wheel/wheel-state.js', 'games/memory/memory-game.js', 'games/claw/claw-game.js', 'games/quiz/quiz-game.js', 'app/main.js', 'app/motion.js', 'games/wheel/wheel-effects.js']) {
+    for (const file of [...(options.shared ? ['app/storage/shared-store.js'] : []), 'app/motion-preference.js', 'app/site-design.js', 'app/media.js', 'games/wheel/wheel-engine.js', 'games/wheel/wheel-state.js', 'games/memory/memory-game.js', 'games/claw/claw-game.js', 'games/quiz/quiz-game.js', 'app/themes.js', 'app/branding.js', 'app/christmas-effects.js', 'app/festival-effects.js', 'app/main.js', 'app/motion.js', 'games/wheel/wheel-effects.js']) {
         const script = w.document.createElement('script'); script.textContent = fs.readFileSync(path.join(ROOT, file), 'utf8'); w.document.head.append(script);
     }
     const $ = id => w.document.getElementById(id);
@@ -73,14 +74,98 @@ function fixture(t, options = {}) {
     return { w, $, click, go, page, login, advance, errors };
 }
 
-test('all ten pages initialize and navigate; guest admin access is blocked', t => {
+test('all eleven pages initialize and navigate; guest admin access is blocked', t => {
     const f = fixture(t);
     assert.equal(f.page(), 'page-login');
-    for (const id of ['page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin']) { f.go(id); assert.equal(f.page(), 'page-login'); }
+    for (const id of ['page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin', 'page-site-admin']) { f.go(id); assert.equal(f.page(), 'page-login'); }
     f.login(); assert.equal(f.page(), 'page-admin');
     for (const section of f.w.document.querySelectorAll('.page')) { f.go(section.id); assert.equal(f.page(), section.id); }
     assert.equal(f.w.document.querySelectorAll('#page-guest [data-page^="page-"]').length > 4, true);
     assert.equal(f.w.document.querySelectorAll('.game-tabs').length, 8);
+});
+
+test('admin saves one shop theme across every game and reload; guests cannot change it', async t => {
+    const f = fixture(t);
+    const before = f.w.localStorage.getItem('all-jao-games.wheel.v2');
+    const choose = f.w.document.querySelector('input[name="cafe-theme"][value="christmas"]');
+    choose.click(); f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.theme, 'halloween');
+    f.login(); choose.click();
+    assert.equal(f.w.document.body.dataset.theme, 'halloween', 'selection is not published before save');
+    f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.site.v1')).theme, 'christmas');
+    assert.equal(f.w.localStorage.getItem('all-jao-games.wheel.v2'), before, 'appearance does not rewrite prizes or stock');
+    for (const game of ['wheel', 'memory', 'claw', 'quiz']) {
+        f.go('page-' + game);
+        assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    }
+    assert.match(f.w.document.title, /Christmas/);
+    assert.match(f.$('result-title').textContent, /ต้นสน/);
+    assert.equal(f.w.document.querySelector('.pumpkin-mark use').getAttribute('href'), '#i-christmas-tree');
+    const next = fixture(t, { setup(w) { w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' })); } });
+    assert.equal(next.w.document.body.dataset.theme, 'christmas');
+});
+
+test('failed theme writes preserve the published theme and can be retried', async t => {
+    let fail = true;
+    const f = fixture(t, { setup(w) {
+        w.SharedStore = { mode: 'demo', getItem: key => w.localStorage.getItem(key), setItem(key, value) {
+            if (key === 'all-jao-games.site.v1' && fail) throw new Error('Offline');
+            w.localStorage.setItem(key, value);
+        } };
+    } });
+    f.login(); f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click();
+    f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.theme, 'halloween');
+    assert.match(f.$('theme-status').textContent, /บันทึกธีมไม่ได้/);
+    fail = false; f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    f.w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'halloween' }));
+    f.w.dispatchEvent(new f.w.StorageEvent('storage', { key: 'all-jao-games.site.v1' }));
+    assert.equal(f.w.document.body.dataset.theme, 'halloween');
+});
+
+test('logout during a theme save still displays the exact theme committed to storage', async t => {
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    const f = fixture(t, { setup(w) {
+        w.SharedStore = { mode: 'demo', getItem: key => w.localStorage.getItem(key), async setItem(key, value) {
+            if (key === 'all-jao-games.site.v1') await pending;
+            w.localStorage.setItem(key, value);
+        } };
+    } });
+    f.login();
+    f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click();
+    f.click('save-theme');
+    f.w.document.querySelector('#page-admin [data-action="logout"]').click();
+    assert.equal(f.page(), 'page-login');
+    release(); await f.advance(1);
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.site.v1')).theme, 'christmas');
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    assert.equal(f.$('save-theme').disabled, true);
+    f.login();
+    assert.equal(f.w.document.querySelector('[name="cafe-theme"]:checked').value, 'christmas');
+});
+
+test('LAN theme retries refresh the version after a conflicting write', async t => {
+    const shared = {
+        wheel: { value: require('../games/wheel/wheel-state.js').create(require('../games/wheel/wheel-engine.js').DEFAULT_SETTINGS), version: 0 },
+        site: { value: { version: 1, theme: 'halloween' }, version: 0 }
+    };
+    let conflict = true;
+    const f = fixture(t, { shared, beforePut(game, records) {
+        if (game === 'site' && conflict) { records.site.version += 1; conflict = false; }
+    } });
+    f.login();
+    f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click();
+    f.click('save-theme'); await f.advance(1);
+    assert.match(f.$('theme-status').textContent, /บันทึกธีมไม่ได้/);
+    assert.equal(f.w.document.body.dataset.theme, 'halloween');
+    assert.equal(f.$('save-theme').disabled, false);
+    f.click('save-theme'); await f.advance(1);
+    assert.equal(shared.site.value.theme, 'christmas');
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
 });
 
 async function historyChange(f, action, count = 1) {
@@ -130,7 +215,7 @@ test('browser Back and Forward restore pages and stop a memory round when leavin
 
 test('each inner page has a Back button that uses the same browser history', { timeout: 5000 }, async t => {
     const f = fixture(t);
-    assert.equal(f.w.document.querySelectorAll('.app-header [data-action="back"]').length, 9);
+    assert.equal(f.w.document.querySelectorAll('.app-header [data-action="back"]').length, 10);
     f.go('page-guest'); f.go('page-wheel');
     const back = f.$('page-wheel').querySelector('[data-action="back"]');
     assert.equal(back.type, 'button');
@@ -546,6 +631,284 @@ test('Halloween wheel effects follow game phases, pause off-page, and clean up r
     assert.deepEqual(f.errors, []);
 });
 
+test('Christmas scenes switch all seasonal copy and celebrate one real award without accumulating decoration', async t => {
+    const f = fixture(t);
+    f.login();
+    const choose = value => f.w.document.querySelector('[name="cafe-theme"][value="' + value + '"]').click();
+    const totalSnow = f.w.document.querySelectorAll('.christmas-snow i').length;
+    assert.equal(totalSnow, 144);
+    choose('christmas'); f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.christmasMotion, 'running');
+    assert.doesNotMatch(f.$('wheel-title').textContent, /ผี|ฟักทอง|HALLOWEEN/i);
+    assert.match(f.w.document.querySelector('.claw-marquee strong').textContent, /SANTA/);
+    assert.match(f.w.document.querySelector('.hero-quote').textContent, /Where wishes/);
+    f.go('page-wheel'); f.click('spin-button'); await f.advance(5000);
+    assert.equal(f.$('result-dialog').open, true);
+    assert.equal(f.$('result-dialog').querySelectorAll('.wheel-treat-piece').length, 32);
+    assert.ok(f.$('result-dialog').querySelector('use[href="#i-christmas-snowflake"]'));
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.wheel.v2')).logs.length, 1);
+    await f.advance(2200);
+    assert.equal(f.$('result-dialog').querySelector('.wheel-treat-burst'), null);
+    f.go('page-admin'); choose('halloween'); f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.body.dataset.christmasMotion, 'paused');
+    assert.match(f.$('wheel-title').textContent, /ผี/);
+    choose('christmas'); f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.querySelectorAll('.christmas-snow i').length, totalSnow);
+    for (const decoration of f.w.document.querySelectorAll('.christmas-only')) {
+        assert.equal(decoration.getAttribute('aria-hidden'), 'true');
+        assert.equal(decoration.hasAttribute('inert'), true);
+        assert.equal(decoration.querySelector('button, input, a'), null);
+    }
+    Object.defineProperty(f.w.document, 'hidden', { configurable: true, value: true });
+    f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));
+    assert.equal(f.w.document.body.dataset.christmasMotion, 'paused');
+});
+
+test('Christmas reduced motion retains its scene and real prize with no particle burst', async t => {
+    const f = fixture(t, { reduced: true, setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+    } });
+    assert.equal(f.w.document.body.dataset.christmasMotion, 'paused');
+    f.go('page-wheel'); f.click('spin-button'); await f.advance(5000);
+    assert.equal(f.$('result-dialog').open, true);
+    assert.ok(f.$('result-dialog').querySelector('.wheel-prize-orb use[href="#i-christmas-tree"]'));
+    assert.equal(f.$('result-dialog').querySelector('.wheel-treat-burst'), null);
+    assert.ok(f.w.document.querySelector('.christmas-wheel-village'));
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.wheel.v2')).logs.length, 1);
+});
+
+test('Christmas actors follow the visible page and game phases without modifying awards', async t => {
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+    } });
+    assert.equal(f.w.document.querySelectorAll('.xmas-theatre').length, 7);
+    assert.equal(f.w.document.querySelector('.xmas-theatre-welcome').dataset.motion, 'running');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-wheel').dataset.motion, 'paused');
+    f.go('page-wheel'); f.click('spin-button'); await f.advance(100);
+    assert.equal(f.w.document.querySelector('.wheel-stage').dataset.xmasPhase, 'working');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-wheel').dataset.motion, 'running');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-welcome').dataset.motion, 'paused');
+    await f.advance(5000);
+    assert.equal(f.w.document.querySelector('.wheel-stage').dataset.xmasPhase, 'idle');
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.wheel.v2')).logs.length, 1);
+    f.go('page-claw'); f.click('claw-drop'); await f.advance(300);
+    assert.equal(f.w.document.querySelector('.claw-machine').dataset.xmasPhase, 'working');
+    await f.advance(6000);
+    assert.equal(f.w.document.querySelector('.claw-machine').dataset.xmasPhase, 'idle');
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.claw.v1')).logs.length, 1);
+    Object.defineProperty(f.w.document, 'hidden', { configurable: true, value: true });
+    f.w.document.dispatchEvent(new f.w.Event('visibilitychange'));
+    assert.equal(f.w.document.querySelectorAll('.xmas-theatre[data-motion="running"]').length, 0);
+    assert.equal(f.w.document.querySelectorAll('.xmas-magic-burst').length, 0);
+});
+
+test('Christmas touch magic is bounded and memory tree lights reflect actual matched pairs', async t => {
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+    } });
+    f.go('page-memory'); f.click('memory-start'); await f.advance(1);
+    const stage = f.w.document.querySelector('.memory-stage');
+    const cards = [...f.$('memory-board').children];
+    const first = cards[0], partner = cards.find(card => card !== first && card.dataset.key.slice(0, -2) === first.dataset.key.slice(0, -2));
+    for (let i = 0; i < 5; i++) first.dispatchEvent(new f.w.MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 100 }));
+    assert.equal(stage.querySelectorAll(':scope > .xmas-magic-burst').length, 1);
+    first.click(); partner.click(); await f.advance(1);
+    assert.equal(f.$('memory-matches').textContent, '1');
+    assert.equal(stage.dataset.xmasProgress, '1');
+    assert.equal(stage.querySelectorAll('.xmas-tree-light.is-lit').length, 1);
+    assert.equal(stage.querySelectorAll('.xmas-magic-burst span').length, 20);
+    await f.advance(1700);
+    assert.equal(stage.querySelector('.xmas-magic-burst'), null);
+    assert.equal(stage.classList.contains('xmas-enchanted'), false);
+    const before = f.w.document.querySelectorAll('.xmas-theatre').length;
+    f.w.ChristmasEffects.init();
+    assert.equal(f.w.document.querySelectorAll('.xmas-theatre').length, before);
+    first.dispatchEvent(new f.w.MouseEvent('pointerdown', { bubbles: true }));
+    f.go('page-guest');
+    assert.equal(f.w.document.querySelectorAll('.xmas-magic-burst').length, 0);
+});
+
+test('Christmas character parallax moves only decorative layers and is reset on leaving', async t => {
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+    } });
+    f.go('page-wheel');
+    const stage = f.w.document.querySelector('.wheel-stage');
+    stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 600 });
+    const originalTransform = f.$('game-wheel').style.transform;
+    stage.dispatchEvent(new f.w.MouseEvent('pointermove', { clientX: 350, clientY: 450 }));
+    await f.advance(20);
+    assert.equal(stage.style.getPropertyValue('--xmas-look-x'), '0.75');
+    assert.equal(f.$('game-wheel').style.transform, originalTransform);
+    stage.dispatchEvent(new f.w.MouseEvent('pointerleave'));
+    assert.equal(stage.style.getPropertyValue('--xmas-look-x'), '');
+    stage.dispatchEvent(new f.w.MouseEvent('pointermove', { clientX: 350, clientY: 450 }));
+    f.go('page-guest'); await f.advance(20);
+    assert.equal(stage.style.getPropertyValue('--xmas-look-x'), '');
+});
+
+test('Christmas quiz charms follow questions and pause characters in hidden panels', async t => {
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+    } });
+    const hero = f.w.document.querySelector('.hero-visual-panel');
+    hero.dispatchEvent(new f.w.MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 100 }));
+    assert.equal(hero.querySelectorAll('.xmas-magic-burst').length, 1);
+    assert.equal(f.w.localStorage.getItem('all-jao-games.wheel.v2'), null);
+    f.go('page-quiz');
+    assert.equal(hero.querySelectorAll('.xmas-magic-burst').length, 0);
+    assert.equal(f.w.document.querySelector('.quiz-name-panel .xmas-theatre').dataset.motion, 'running');
+    assert.equal(f.w.document.querySelector('.quiz-play-panel .xmas-theatre').dataset.motion, 'paused');
+    f.$('quiz-name').value = 'Christmas';
+    f.$('quiz-name-form').dispatchEvent(new f.w.Event('submit', { cancelable: true }));
+    await f.advance(1);
+    assert.equal(f.w.document.querySelector('.quiz-name-panel .xmas-theatre').dataset.motion, 'paused');
+    assert.equal(f.w.document.querySelector('.quiz-play-panel .xmas-theatre').dataset.motion, 'running');
+    for (let i = 0; i < 5; i++) {
+        assert.equal(f.w.document.querySelectorAll('.xmas-question-charms .is-lit').length, i + 1);
+        await f.advance(100);
+        f.$('quiz-choices').querySelector('input').click(); f.click('quiz-confirm');
+        await f.advance(1);
+    }
+    assert.equal(f.$('quiz-result').hidden, false);
+    assert.equal(f.$('quiz-result').querySelectorAll('.xmas-magic-burst').length, 1);
+    assert.equal(f.w.document.querySelector('.quiz-play-panel .xmas-theatre').dataset.motion, 'paused');
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.quiz.v1')).players.length, 1);
+    await f.advance(1700);
+    assert.equal(f.$('quiz-result').querySelector('.xmas-magic-burst'), null);
+});
+
+test('explicit local Christmas preview opens the wheel and actors without changing saved settings', t => {
+    const f = fixture(t, { url: 'http://127.0.0.1:4174/?previewTheme=christmas&previewGame=wheel', setup(w) {
+        w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'halloween' }));
+    } });
+    assert.equal(f.page(), 'page-wheel');
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-wheel').dataset.motion, 'running');
+    assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.site.v1')).theme, 'halloween');
+    f.go('page-guest');
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    f.login();
+    assert.equal(f.w.document.body.dataset.theme, 'christmas');
+    f.w.document.querySelector('[name="cafe-theme"][value="halloween"]').click();
+    assert.equal(f.$('save-theme').disabled, false);
+});
+
+test('preview query cannot override a hosted shop or reopen an admin page', t => {
+    for (const url of ['https://example.com/?previewTheme=christmas&previewGame=wheel', 'http://localhost:4173/?previewTheme=unknown&previewGame=wheel', 'http://localhost:4173/?previewTheme=christmas&previewGame=admin']) {
+        const f = fixture(t, { url });
+        assert.equal(f.page(), 'page-login');
+        if (!url.includes('previewGame=admin')) assert.equal(f.w.document.body.dataset.theme, 'halloween');
+    }
+});
+
+test('local preview restores Halloween and Christmas effects when the browser requests reduced motion', async t => {
+    const f = fixture(t, { reduced: true, setup(w) {
+        w.JAO_CONFIG = { googleSheetsUrl: '' };
+        const style = w.document.createElement('style');
+        style.textContent = '@media (prefers-reduced-motion: no-preference) { .test { animation: float 2s infinite; } } @media (prefers-reduced-motion: reduce) { .test { animation: none; } }';
+        w.document.head.append(style);
+    } });
+    const rules = f.w.document.styleSheets[0].cssRules;
+    assert.equal(f.w.CafeMotion.matches, false);
+    assert.equal(f.w.CafeMotion.preference, 'full');
+    assert.equal(rules[0].media.mediaText, 'all');
+    assert.equal(rules[1].media.mediaText, 'not all');
+    f.go('page-wheel');
+    assert.equal(f.w.document.querySelector('.wheel-stage').dataset.motion, 'running');
+    f.login(); f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click(); f.click('save-theme'); await f.advance(1);
+    f.go('page-wheel');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-wheel').dataset.motion, 'running');
+    f.click('preview-effects-button');
+    assert.equal(f.w.CafeMotion.matches, true);
+    assert.equal(f.w.document.querySelector('.wheel-stage').dataset.motion, 'reduced');
+    assert.equal(f.w.document.querySelector('.xmas-theatre-wheel').dataset.motion, 'paused');
+    assert.equal(rules[0].media.mediaText, 'not all');
+    assert.equal(rules[1].media.mediaText, 'all');
+    f.w.CafeMotion.setPreference('auto');
+    assert.equal(rules[0].media.mediaText, '(prefers-reduced-motion: no-preference)');
+    assert.equal(rules[1].media.mediaText, '(prefers-reduced-motion: reduce)');
+    assert.equal(f.w.CafeMotion.matches, true);
+});
+
+test('hosted pages respect the system setting and a saved local opt-out remains reduced', t => {
+    for (const options of [
+        { url: 'https://example.com/', reduced: true, setup(w) { w.JAO_CONFIG = { googleSheetsUrl: 'https://example.com/exec' }; } },
+        { reduced: true, setup(w) { w.JAO_CONFIG = { googleSheetsUrl: '' }; w.localStorage.setItem('all-jao-games.motion.v1', 'reduced'); } }
+    ]) {
+        const f = fixture(t, options);
+        assert.equal(f.w.CafeMotion.matches, true);
+        assert.equal(f.w.document.body.dataset.motionPreference, 'reduced');
+    }
+});
+
+for (const theme of ['valentine', 'songkran']) {
+    test(theme + ' saves, animates and awards its own seasonal prize exactly once', async t => {
+        const f = fixture(t, { reduced: true, setup(w) { w.JAO_CONFIG = { googleSheetsUrl: '' }; } });
+        const before = f.w.localStorage.getItem('all-jao-games.wheel.v2');
+        f.login();
+        assert.equal(f.w.document.querySelectorAll('[name="cafe-theme"]').length, 4);
+        f.w.document.querySelector('[name="cafe-theme"][value="' + theme + '"]').click();
+        assert.equal(f.w.document.body.dataset.theme, 'halloween');
+        f.click('save-theme'); await f.advance(1);
+        assert.equal(f.w.document.body.dataset.festival, theme);
+        assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.site.v1')).theme, theme);
+        assert.equal(f.w.localStorage.getItem('all-jao-games.wheel.v2'), before);
+        assert.equal(f.w.document.querySelectorAll('.festival-live-scene').length, 7);
+        f.go('page-wheel');
+        const scene = f.w.document.querySelector('.festival-live-wheel');
+        assert.equal(scene.dataset.motion, 'running');
+        const mark = theme === 'valentine' ? 'i-valentine-heart' : 'i-songkran-flower';
+        assert.equal(f.w.document.querySelector('#spin-button .pumpkin-mark use').getAttribute('href'), '#' + mark);
+        f.$('spin-button').dispatchEvent(new f.w.MouseEvent('pointerdown', { bubbles: true, clientX: 120, clientY: 120 }));
+        assert.equal(f.w.document.querySelectorAll('.festival-burst').length, 1);
+        f.click('spin-button'); await f.advance(5000);
+        assert.equal(f.$('result-dialog').open, true);
+        assert.equal(f.$('result-dialog').querySelectorAll('.wheel-treat-piece').length, 32);
+        assert.ok(f.$('result-dialog').querySelector('.wheel-treat-piece use[href="#' + mark + '"]'));
+        assert.doesNotMatch(f.$('result-title').textContent, /ฟักทอง|ต้นสน/);
+        assert.equal(JSON.parse(f.w.localStorage.getItem('all-jao-games.wheel.v2')).logs.length, 1);
+        f.click('preview-effects-button');
+        assert.equal(scene.dataset.motion, 'paused');
+        assert.equal(f.w.document.querySelectorAll('.festival-burst').length, 0);
+        f.click('preview-effects-button'); assert.equal(scene.dataset.motion, 'running');
+        f.go('page-admin');
+        f.w.document.querySelector('[name="cafe-theme"][value="halloween"]').click(); f.click('save-theme'); await f.advance(1);
+        assert.equal(f.w.document.body.hasAttribute('data-festival'), false);
+        assert.equal(scene.dataset.motion, 'paused');
+        f.go('page-wheel'); assert.equal(f.w.document.querySelector('.wheel-stage').dataset.motion, 'running');
+        assert.equal(f.w.document.querySelector('#spin-button .pumpkin-mark use').getAttribute('href'), '#i-pumpkin');
+    });
+
+    test(theme + ' celebrates actual matching pairs and cleans up on navigation', async t => {
+        const f = fixture(t, { url: 'http://localhost:4173/?previewTheme=' + theme + '&previewGame=memory' });
+        assert.equal(f.page(), 'page-memory'); f.click('memory-start');
+        const cards = [...f.$('memory-board').children], first = cards[0];
+        const partner = cards.find(card => card !== first && card.dataset.key.slice(0, -2) === first.dataset.key.slice(0, -2));
+        first.click(); partner.click(); await f.advance(1);
+        assert.equal(f.$('memory-matches').textContent, '1');
+        assert.equal(f.w.document.querySelectorAll('.memory-stage > .festival-burst svg').length, 24);
+        f.go('page-guest');
+        assert.equal(f.w.document.querySelectorAll('.festival-burst').length, 0);
+        assert.equal(f.w.document.querySelector('.festival-live-memory').dataset.motion, 'paused');
+        const count = f.w.document.querySelectorAll('.festival-live-scene').length;
+        f.w.FestivalEffects.init();
+        assert.equal(f.w.document.querySelectorAll('.festival-live-scene').length, count);
+    });
+}
+
+test('Christmas character effects respect reduced motion and never run in Halloween', async t => {
+    for (const reduced of [false, true]) {
+        const f = fixture(t, { reduced, setup(w) {
+            if (reduced) w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));
+        } });
+        f.go('page-wheel');
+        f.$('spin-button').dispatchEvent(new f.w.MouseEvent('pointerdown', { bubbles: true }));
+        assert.equal(f.w.document.querySelectorAll('.xmas-magic-burst').length, 0);
+        assert.equal(f.w.document.querySelectorAll('.xmas-theatre[data-motion="running"]').length, 0);
+    }
+});
+
 test('reduced motion preserves the Halloween wheel and prize without cosmetic particle animations', async t => {
     const f = fixture(t, { reduced: true });
     f.go('page-wheel');
@@ -657,6 +1020,108 @@ test('document has unique IDs, valid navigation targets and all local assets exi
     f.w.document.querySelectorAll('[data-page]').forEach(el => assert.ok(f.$(el.dataset.page), el.dataset.page));
     for (const el of f.w.document.querySelectorAll('link[href], script[src]')) {
         const source = el.getAttribute('href') || el.getAttribute('src');
-        if (!source.startsWith('https:')) assert.ok(fs.existsSync(path.join(ROOT, source)), source);
+        if (!source.startsWith('https:')) assert.ok(fs.existsSync(path.join(ROOT, source.split('?')[0])), source);
     }
+});
+
+test('website appearance has its own protected page, separate from every game editor', t => {
+    const f = fixture(t);
+    assert.equal(f.$('branding-form').closest('.page').id, 'page-site-admin');
+    assert.equal(f.$('save-theme').closest('.page').id, 'page-site-admin');
+    for (const id of ['page-admin', 'page-memory-admin', 'page-claw-admin', 'page-quiz-admin']) {
+        assert.equal(f.$(id).querySelector('.branding-panel, .theme-panel'), null);
+        assert.ok(f.$(id).querySelector('[data-page="page-site-admin"]'));
+    }
+    f.go('page-site-admin'); assert.equal(f.page(), 'page-login');
+    f.login(); f.$('page-admin').querySelector('[data-page="page-site-admin"]').click();
+    assert.equal(f.page(), 'page-site-admin');
+});
+
+test('branding text survives theme switches and reload, wheel logos reset, and clearing restores themed copy', async t => {
+    const f = fixture(t), key = 'all-jao-games.site.v1'; f.login(); f.go('page-site-admin');
+    const input = (id, value) => { f.$(id).value = value; f.$(id).dispatchEvent(new f.w.Event('input', { bubbles: true })); };
+    input('brand-name', 'ร้านเรา'); input('branding-copy-welcomeTitle', '<img src=x onerror=alert(1)>\nยินดีต้อนรับ');
+    f.$('branding-form').dispatchEvent(new f.w.Event('submit', { cancelable: true })); await f.advance(1);
+    assert.equal(f.w.document.querySelector('.brand').textContent, 'ร้านเรา.');
+    assert.equal(f.w.document.querySelector('.welcome-heading img'), null);
+    assert.match(f.w.document.querySelector('.welcome-heading').textContent, /<img/);
+    const site = JSON.parse(f.w.localStorage.getItem(key)); site.branding.logo = 'data:image/png;base64,YQ==';
+    f.w.localStorage.setItem(key, JSON.stringify(site));
+    f.w.dispatchEvent(new f.w.StorageEvent('storage', { key }));
+    const logo = f.w.document.querySelector('.wheel-brand-logo'); logo.onload();
+    assert.equal(logo.closest('.wheel-hub').querySelector('.pumpkin-mark').hasAttribute('hidden'), true);
+    logo.onerror(); assert.equal(logo.closest('.wheel-hub').querySelector('.pumpkin-mark').hasAttribute('hidden'), false);
+    f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click(); f.click('save-theme'); await f.advance(1);
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.logo, '');
+    assert.equal(f.w.document.querySelector('.wheel-brand-logo'), null);
+    assert.equal(f.w.document.querySelector('.brand').textContent, 'ร้านเรา.');
+    const reloaded = fixture(t, { setup(w) { w.localStorage.setItem(key, f.w.localStorage.getItem(key)); } });
+    assert.equal(reloaded.w.document.querySelector('.brand').textContent, 'ร้านเรา.');
+    assert.match(reloaded.w.document.querySelector('.welcome-heading').textContent, /<img/);
+    f.click('reset-branding-copy');
+    f.$('branding-form').dispatchEvent(new f.w.Event('submit', { cancelable: true })); await f.advance(1);
+    assert.equal(f.w.document.querySelector('.wheel-brand-logo'), null);
+    assert.equal(f.w.document.querySelector('.pumpkin-mark').hasAttribute('hidden'), false);
+    assert.match(f.w.document.querySelector('.welcome-heading').textContent, /A cup of joy/);
+});
+
+test('theme changes clear old logo drafts while retaining unsaved text; revisiting a theme does not restore its old logo', async t => {
+    const key = 'all-jao-games.site.v1', source = 'data:image/png;base64,YQ==';
+    const f = fixture(t, { setup(w) { w.localStorage.setItem(key, JSON.stringify({ version: 1, theme: 'halloween', branding: { name: 'ร้านเดิม', logo: source } })); } });
+    f.login(); f.go('page-site-admin');
+    f.$('brand-name').value = 'ชื่อที่กำลังแก้'; f.$('brand-name').dispatchEvent(new f.w.Event('input', { bubbles: true }));
+    f.w.document.querySelector('[name="cafe-theme"][value="christmas"]').click();
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.logo, source, 'selection alone does not reset a saved logo');
+    f.click('save-theme'); await f.advance(1);
+    assert.equal(f.$('brand-name').value, 'ชื่อที่กำลังแก้');
+    assert.equal(f.$('brand-logo-editor').querySelector('.prize-image-thumb').hidden, true);
+    f.$('branding-form').dispatchEvent(new f.w.Event('submit', { cancelable: true })); await f.advance(1);
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.logo, '', 'saving text cannot resurrect the old logo');
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.name, 'ชื่อที่กำลังแก้');
+    f.w.document.querySelector('[name="cafe-theme"][value="halloween"]').click(); f.click('save-theme'); await f.advance(1);
+    assert.equal(f.w.document.querySelector('.wheel-brand-logo'), null);
+    assert.equal(f.w.document.querySelector('.pumpkin-mark use').getAttribute('href'), '#i-pumpkin');
+});
+
+test('a failed theme save preserves the current wheel logo and retry resets it only after commit', async t => {
+    let fail = true;
+    const key = 'all-jao-games.site.v1', source = 'data:image/png;base64,YQ==';
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem(key, JSON.stringify({ version: 1, theme: 'halloween', branding: { logo: source } }));
+        w.SharedStore = { mode: 'demo', getItem: k => w.localStorage.getItem(k), setItem(k, value) {
+            if (fail && k === key) throw new Error('Offline'); w.localStorage.setItem(k, value);
+        } };
+    } });
+    f.login(); f.w.document.querySelector('[name="cafe-theme"][value="songkran"]').click();
+    f.click('save-theme'); await f.advance(1);
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.logo, source);
+    assert.equal(f.w.document.querySelector('.wheel-brand-logo').getAttribute('src'), source);
+    fail = false; f.click('save-theme'); await f.advance(1);
+    assert.equal(JSON.parse(f.w.localStorage.getItem(key)).branding.logo, '');
+    assert.equal(f.w.document.querySelector('.wheel-brand-logo'), null);
+});
+
+test('failed branding save retains editable draft and never publishes it', async t => {
+    let fail = true;
+    const f = fixture(t, { setup(w) { w.SharedStore = { mode: 'demo', getItem: key => w.localStorage.getItem(key), setItem(key, value) {
+        if (fail && key === 'all-jao-games.site.v1') throw new Error('Offline'); w.localStorage.setItem(key, value);
+    } }; } });
+    f.login(); f.go('page-site-admin'); f.$('brand-name').value = 'รอบันทึก'; f.$('brand-name').dispatchEvent(new f.w.Event('input', { bubbles: true }));
+    const submit = () => f.$('branding-form').dispatchEvent(new f.w.Event('submit', { cancelable: true }));
+    submit(); await f.advance(1);
+    assert.equal(f.$('branding-error').hidden, false); assert.equal(f.$('brand-name').value, 'รอบันทึก');
+    assert.equal(f.w.document.querySelector('.brand').textContent, 'A Place on earth.');
+    fail = false; submit(); await f.advance(1);
+    assert.equal(f.$('branding-error').hidden, true); assert.equal(f.w.document.querySelector('.brand').textContent, 'รอบันทึก.');
+});
+
+test('prize popups restore original themed artwork for absent or broken photos and ignore stale failures', t => {
+    const f = fixture(t), dialog = f.$('result-dialog'), fallback = dialog.querySelector('.result-gift');
+    const show = value => f.w.CafeMedia.showRewardImage(dialog, value, '.result-gift');
+    show('data:image/png;base64,YQ==');
+    const image = dialog.querySelector('.custom-prize-image'), stale = image.onerror;
+    assert.equal(fallback.hidden, true); assert.equal(image.hidden, false);
+    show(''); assert.equal(fallback.hidden, false); assert.equal(image.hidden, true); assert.equal(image.hasAttribute('src'), false);
+    show('data:image/png;base64,Yg=='); stale(); assert.equal(image.hidden, false);
+    image.onerror(); assert.equal(fallback.hidden, false); assert.equal(image.hidden, true);
 });

@@ -21,7 +21,8 @@
         ? 'กำลังเชื่อมต่อข้อมูลร้าน…' : store.mode === 'local' ? 'ข้อมูลจากเซิร์ฟเวอร์ในร้าน' : 'โหมดทดลอง · ข้อมูลเก็บในเครื่องนี้' });
     Promise.resolve(store.ready).catch(() => update({ state: 'offline', message: 'เชื่อมต่อข้อมูลร้านไม่ได้ · กดเพื่อลองใหม่' })).then(() => {
         const script = document.createElement('script');
-        script.src = 'app/main.js';
+        const build = document.querySelector('meta[name="app-build"]')?.content || '1';
+        script.src = 'app/main.js?v=' + encodeURIComponent(build);
         document.body.appendChild(script);
     });
 })();

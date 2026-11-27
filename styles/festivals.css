@@ -1,0 +1,292 @@
+/* Valentine garden and Songkran riverside. Shared layout, distinct characters and motion. */
+body[data-theme="valentine"] {
+    --cream: #fff3ef; --paper: #fff9f2; --ink: #5a2c46; --muted: #946d7a; --line: #e8c4ca;
+    --orange: #a83d68; --orange-dark: #8f2e58; --soft: #f4e1e5; --sage: #8c557d;
+    --night: #2a1125; --night-panel: #421e37; --night-soft: #572941; --night-line: #875469;
+    --night-ink: #fff0df; --night-muted: #e3becb; --festive: #f4b1c6; --festive-bright: #ffcfdb; --festive-secondary: #efc7a4;
+    --scene-glow: #bf668d38; --scene-warmth: #f5bc8d20; --season-card: '♥';
+    --fest-art: url('../assets/valentine-garden.svg'); --fest-header: #38172c; --fest-gold: #e6bd90;
+    --fest-bright: #ee98b5; --fest-secondary: #a27b95; --fest-card-one: #843c61; --fest-card-two: #c87b8d;
+}
+body[data-theme="songkran"] {
+    --cream: #fff7e1; --paper: #fffdf3; --ink: #164e5c; --muted: #61858b; --line: #c9dfd4;
+    --orange: #c05b3f; --orange-dark: #a74632; --soft: #e7f2e7; --sage: #287d83;
+    --night: #073b4a; --night-panel: #105361; --night-soft: #1c6c76; --night-line: #50959a;
+    --night-ink: #fff6d8; --night-muted: #c2e5dd; --festive: #f9d898; --festive-bright: #ffebbc; --festive-secondary: #b5f0dc;
+    --scene-glow: #65d3bd38; --scene-warmth: #f0d18d22; --season-card: '✿';
+    --fest-art: url('../assets/songkran-riverside.svg'); --fest-header: #084556; --fest-gold: #f3d191;
+    --fest-bright: #9aede2; --fest-secondary: #eaa78d; --fest-card-one: #217f8c; --fest-card-two: #e29479;
+}
+.festive-only, .valentine-drawing, .songkran-drawing { display: none; }
+body[data-festival] .festive-only, body[data-theme="valentine"] .valentine-drawing, body[data-theme="songkran"] .songkran-drawing { display: block; }
+body[data-festival] .page { position: relative; isolation: isolate; }
+body[data-festival] :focus-visible { outline-color: var(--fest-bright); }
+body[data-festival] .page-title[tabindex="-1"]:focus { outline: none; }
+body[data-festival] .app-header { position: relative; background: linear-gradient(100deg, var(--fest-header), var(--night-panel), var(--fest-header)); color: var(--night-ink); border-color: var(--fest-gold); box-shadow: 0 6px 25px #183d2b15; }
+body[data-festival] .app-header::after { content: ''; position: absolute; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle, var(--fest-gold) 0 2px, transparent 6px) 0 0 / 42px 12px repeat-x; pointer-events: none; z-index: 3; }
+body[data-festival] .app-header .brand { color: var(--night-ink); }
+body[data-festival] .app-header .brand > span { color: var(--fest-bright) !important; }
+body[data-festival] .app-header .nav-button { color: var(--night-muted); }
+body[data-festival] .app-header .nav-current { color: var(--festive); }
+body[data-festival] .app-header .user-badge { color: var(--festive); border-color: var(--night-line); }
+body[data-festival] :is(.page-title, .welcome-heading, .game-card-content h2) { color: var(--ink); }
+body[data-festival] .panel { border-color: var(--line); }
+body[data-festival] :is(.button-primary, .continue-guest-button) { color: #fff8ec; background: var(--orange); border-color: var(--orange); box-shadow: 0 5px 0 #3b1a2822, 0 9px 22px #6c263815; }
+body[data-festival] :is(.button-primary, .continue-guest-button):hover { background: var(--orange-dark); }
+body[data-festival] .button-secondary { background: var(--soft); }
+body[data-festival] .game-tabs { background: var(--soft); border-color: var(--line); }
+body[data-festival] :is(.game-tab.selected, .tab-indicator) { background: var(--sage); }
+body[data-festival] .lobby-note { color: var(--muted); border-color: var(--line); }
+
+/* Entry and lobby become full seasonal scenes. */
+body[data-festival] .hero-visual-panel { background: var(--fest-header); }
+body[data-festival] .hero-landscape { background: radial-gradient(ellipse at 70% 25%, var(--scene-glow), transparent 65%), var(--fest-header); }
+body[data-festival] :is(.hero-landscape > span, .hero-landscape::before, .hero-landscape::after, .halloween-scene) { display: none; }
+body[data-festival] .hero-logo { color: var(--night-ink); }
+body[data-festival] .hero-quote { color: var(--night-ink); margin-top: clamp(390px, 39vw, 550px); font-size: clamp(37px, 3.6vw, 58px); line-height: 1.08; text-shadow: 0 4px 24px #0003; }
+body[data-festival] .hero-quote-caption { color: var(--night-muted); }
+body[data-festival] .season-label { color: var(--fest-gold); }
+body[data-festival] .login-form-panel { background: radial-gradient(ellipse at 100% 0, var(--soft), transparent 65%), var(--cream); }
+body[data-festival] .welcome-heading { font-size: clamp(37px, 4vw, 58px); line-height: 1.12; }
+body[data-festival] .season-pill { color: var(--orange); background: var(--soft); border-color: var(--line); }
+body[data-festival] .primary-login-button { color: var(--muted); border-color: var(--line); }
+body[data-festival] .cafe-lobby-heading { position: relative; isolation: isolate; overflow: hidden; min-height: 350px; padding: 42px 43px; border: 1px solid var(--fest-gold); border-radius: 27px; background: radial-gradient(ellipse at 90% 20%, var(--scene-glow), transparent 65%), var(--fest-header); box-shadow: inset 0 0 0 6px var(--fest-header), inset 0 0 0 7px #e2b58844, 0 15px 40px #263e301a; }
+body[data-festival] .cafe-lobby-heading::before { content: ''; position: absolute; inset: 15px; border: 1px solid #ebd3b233; border-radius: 17px; pointer-events: none; z-index: 1; }
+body[data-festival] .cafe-lobby-heading > div:not(.festival-live-scene):not(.xmas-theatre) { max-width: 49%; position: relative; z-index: 2; }
+body[data-festival] #page-guest .cafe-lobby-heading .eyebrow { color: var(--fest-gold); font-size: 9px; line-height: 1.9; letter-spacing: 2px; }
+body[data-festival] #page-guest .cafe-lobby-heading .page-title { color: var(--night-ink); font-size: clamp(29px, 3.1vw, 43px); line-height: 1.35; margin: 13px 0; text-wrap: balance; }
+body[data-festival] .cafe-lobby-heading .page-subtitle { color: var(--night-muted); max-width: 340px; font-size: 14px; line-height: 1.9; }
+body[data-festival] .lobby-season { position: absolute; right: 22px; top: 22px; z-index: 3; font-size: 17px; letter-spacing: 2px; padding: 13px; color: var(--fest-gold); border: 1px solid #e6c39788; border-radius: 40px; background: #0002; }
+body[data-festival] .lobby-season small { display: none; }
+
+/* The game cards also have a visible life of their own. */
+body[data-festival] .game-card { border-color: var(--line); box-shadow: 0 5px 0 var(--soft), 0 12px 25px #1e3d2610; }
+body[data-festival] #page-guest :is(.eyebrow, .card-link) { color: var(--orange); }
+body[data-festival] .game-art { background: radial-gradient(circle at 50% 30%, var(--fest-card-two), var(--fest-card-one)); overflow: hidden; }
+body[data-festival] .game-art::after { content: var(--season-card); right: 17px; bottom: 10px; font-size: 37px; color: #fff5dc55; }
+body[data-festival] .memory-art { background: var(--fest-card-two); }
+body[data-festival] .claw-art { background: var(--fest-card-one); }
+body[data-festival] .quiz-art { background: linear-gradient(140deg, var(--fest-gold), var(--fest-card-two)); }
+body[data-festival] .mini-wheel { border-color: var(--night-ink); background: repeating-conic-gradient(var(--fest-card-one) 0deg 45deg, #f7d5b2 45deg 90deg, var(--fest-card-two) 90deg 135deg, #e2e9ce 135deg 180deg); box-shadow: 0 0 0 2px var(--fest-gold), 0 12px 25px #0003, 0 0 25px #efd29b33; }
+body[data-festival] .memory-art-grid span { border-color: #ffe9cf; background: var(--fest-card-one); }
+body[data-festival] .memory-art-grid span:nth-child(2), body[data-festival] .memory-art-grid span:nth-child(3) { background: var(--fest-card-two); }
+body[data-festival] .memory-art-grid span::after { content: var(--season-card); display: grid; place-content: center; height: 100%; font-size: 23px; color: #fff0cb; }
+body[data-festival] .available-tag { background: #fff4da; color: #3f5745; border: 1px solid #dfcba0; }
+body[data-festival] .mini-quiz > span { background: var(--fest-card-one); }
+
+/* Common stage colors; all prize colors and uploaded images remain game data. */
+body[data-festival] :is(#page-wheel, #page-memory, #page-claw, #page-quiz) { background: radial-gradient(ellipse at 15% 5%, var(--scene-glow), transparent 60%), radial-gradient(ellipse at 100% 90%, var(--scene-warmth), transparent 60%), var(--night); }
+body[data-festival] :is(#page-wheel, #result-dialog, #claw-result-dialog) { --cream: var(--night); --paper: var(--night-panel); --ink: var(--night-ink); --muted: var(--night-muted); --line: var(--night-line); --soft: var(--night-soft); --orange: var(--festive); --orange-dark: var(--festive-bright); color: var(--night-ink); }
+body[data-festival] :is(#page-wheel, #page-memory, #page-claw, #page-quiz) .page-title { color: var(--night-ink); text-shadow: 0 3px 25px #edb18422; }
+body[data-festival] :is(#page-wheel, #page-memory, #page-claw, #page-quiz) .page-subtitle { color: var(--night-muted); }
+body[data-festival] #page-wheel .title-row .eyebrow { color: var(--festive-secondary); }
+body[data-festival] #page-wheel .app-header { background: linear-gradient(100deg, var(--fest-header), var(--night-panel), var(--fest-header)); border-color: var(--fest-gold); }
+body[data-festival] #page-wheel .game-tabs { background: var(--night-panel); border-color: var(--night-line); }
+body[data-festival] #page-wheel .game-tab { color: var(--night-muted); }
+body[data-festival] #page-wheel .game-tab.selected { color: var(--night-ink); }
+body[data-festival] #page-wheel .tab-indicator { background: var(--night-line); }
+body[data-festival] :is(#page-wheel, #page-memory, #page-claw, #page-quiz) .button-primary { color: var(--night); background: var(--festive); border-color: var(--festive); }
+body[data-festival] :is(#page-memory, #page-claw, #page-quiz) .button-secondary { color: var(--night-ink); background: var(--night-soft); border-color: var(--night-line); }
+body[data-festival] :is(#page-memory, #page-claw, #page-quiz) .season-game-banner { position: relative; padding: 14px 17px; color: var(--festive); border-color: var(--fest-gold); background: linear-gradient(95deg, var(--night-panel), var(--night-soft), var(--night-panel)); box-shadow: 0 5px 20px #0002; }
+body[data-festival] :is(.festival-web, .festival-ghost, .wheel-bat, .wheel-ghost, .wheel-cobweb, .wheel-landscape, .wheel-moon) { display: none; }
+body[data-festival] .festival-emblem { opacity: .1; width: 130px; height: 130px; }
+body[data-festival] .wheel-stage { border: 1px solid var(--fest-gold); background: radial-gradient(ellipse at 50% 30%, var(--scene-glow), transparent 70%), var(--night-panel); box-shadow: inset 0 0 0 5px var(--night), inset 0 0 0 6px #dfc28f55, 0 25px 70px #0004; }
+body[data-festival] #page-wheel .wheel-stage { background: radial-gradient(ellipse at 50% 30%, var(--scene-glow), transparent 70%), var(--night-panel); border-color: var(--fest-gold); box-shadow: inset 0 0 0 5px var(--night), inset 0 0 0 6px #dfc28f55, 0 25px 70px #0004; }
+body[data-festival] .wheel-spell-badge { position: relative; z-index: 1; color: var(--night-ink); border-color: var(--fest-gold); background: linear-gradient(100deg, var(--fest-card-one), var(--fest-card-two)); letter-spacing: 1.5px; font-size: 9px; box-shadow: 0 4px 0 #0003; }
+body[data-festival] #page-wheel .wheel-ritual > .wheel-frame { border-color: var(--fest-card-two); background: var(--night-panel); box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--fest-gold), 0 0 35px #f0c18a33, 0 15px 30px #0005; }
+body[data-festival] #page-wheel .wheel-hub { background: radial-gradient(circle at 35% 20%, var(--fest-card-two), var(--night-panel) 75%); border-color: var(--fest-gold); box-shadow: 0 0 0 3px var(--night-line), 0 0 25px #edc58e55; }
+body[data-festival] #page-wheel .wheel-hub small { color: var(--night-ink); }
+body[data-festival] .ritual-orbit { border-color: var(--fest-gold); }
+body[data-festival] .ritual-orbit > span { background: var(--night-panel); color: var(--festive); }
+body[data-festival] .wheel-fog { background: radial-gradient(ellipse, var(--scene-glow), transparent 70%); }
+body[data-festival] .wheel-ember { background: var(--fest-bright); box-shadow: 0 0 10px var(--festive); }
+body[data-festival] #page-wheel .wheel-controls { position: relative; z-index: 1; padding: 10px 12px; border: 1px solid var(--night-line); border-radius: 15px; background: var(--night-panel); }
+body[data-festival] #page-wheel .spin-status, body[data-festival] #page-wheel .wheel-controls .micro-copy { color: var(--night-ink); }
+body[data-festival] .memory-stage { border-color: var(--fest-gold); background: radial-gradient(ellipse at top, var(--scene-glow), transparent 70%), var(--night-panel); padding-top: 27px; }
+body[data-festival] .memory-card-back { background: radial-gradient(circle at 50% 35%, var(--fest-card-two), var(--fest-card-one)); border-color: var(--fest-gold); box-shadow: inset 0 0 0 4px #fff1, 0 6px 15px #0003; }
+body[data-festival] .memory-card-back::before { color: #fff0d3; filter: drop-shadow(0 0 8px var(--fest-bright)); }
+body[data-festival] .memory-card-back::after { border-color: #ffe4b766; }
+body[data-theme="valentine"] .memory-card-back { background: linear-gradient(35deg, transparent 49%, #edb9bd66 50%, transparent 51%), linear-gradient(-35deg, transparent 49%, #edb9bd66 50%, transparent 51%), linear-gradient(var(--fest-card-two), var(--fest-card-one)); }
+body[data-theme="songkran"] .memory-card-back { background: radial-gradient(circle at 50% 50%, #d1f5e32b 0 25%, transparent 26% 33%, #d1f5e322 34% 36%, transparent 37%), var(--fest-card-one); }
+body[data-festival] .claw-machine { position: relative; border: 2px solid var(--fest-gold); box-shadow: 0 20px 55px #0004, 0 0 40px var(--scene-glow); }
+body[data-festival] .claw-marquee { position: relative; background: linear-gradient(100deg, var(--fest-card-one), var(--fest-card-two), var(--fest-card-one)); border-color: var(--fest-gold); color: var(--night-ink); }
+body[data-festival] .claw-cabinet { background: linear-gradient(#0001, #0002), var(--fest-art) center / cover no-repeat, var(--night-panel); border-color: var(--night-line); }
+body[data-festival] .claw-cabinet::after { opacity: .3; }
+body[data-festival] .claw-console { background: linear-gradient(100deg, var(--night-panel), var(--night-soft), var(--night-panel)); border-color: var(--fest-gold); }
+body[data-festival] .claw-control { color: var(--night-ink); background: var(--night-line); box-shadow: 0 6px 0 var(--night); }
+body[data-festival] .claw-drop { color: var(--night); background: radial-gradient(circle at 30% 20%, var(--festive-bright), var(--festive)); border: 2px solid var(--fest-gold); box-shadow: 0 6px 0 #0004; }
+body[data-festival] .claw-stock-count { color: var(--night-ink); background: var(--night-panel); border-color: var(--fest-gold); }
+body[data-festival] #page-quiz .panel { border-color: var(--fest-gold); background: radial-gradient(ellipse at top right, var(--scene-glow), transparent 75%), var(--night-panel); }
+body[data-festival] #page-quiz .quiz-choice { background: var(--night-soft); }
+body[data-festival] #page-quiz .quiz-choice:has(input:checked) { border-color: var(--festive); background: var(--night-line); box-shadow: 0 0 0 1px var(--festive); }
+body[data-festival] #page-quiz .editor-input { background: var(--night-soft); color: var(--night-ink); }
+body[data-festival] #page-quiz .editor-input::placeholder { color: var(--night-muted); }
+body[data-festival] #page-quiz :is(.quiz-clock strong, .quiz-rank-number, .quiz-result-stats strong) { color: var(--festive); }
+body[data-festival] :is(#result-dialog, #claw-result-dialog) { position: fixed; overflow: hidden; background: radial-gradient(ellipse at 50% 0, var(--scene-glow), transparent 75%), var(--night-panel); border: 1px solid var(--fest-gold); box-shadow: 0 0 0 5px var(--night), 0 0 0 6px var(--night-line), 0 0 80px var(--scene-glow), 0 25px 70px #0008; }
+body[data-festival] :is(#result-dialog, #claw-result-dialog) .button-primary { color: var(--night); background: var(--festive); border-color: var(--fest-gold); box-shadow: 0 4px 0 #0003; }
+body[data-festival] :is(#result-dialog, #claw-result-dialog) :is(.eyebrow, .result-label, .capsule-gift) { color: var(--festive); }
+body[data-festival] #result-dialog .dialog-content h2 { color: var(--night-ink); }
+body[data-festival] #result-dialog .micro-copy { color: var(--night-muted); }
+body[data-festival] #result-dialog .wheel-prize-orb { border-color: var(--fest-gold); background: radial-gradient(circle, var(--scene-glow), var(--night-panel)); box-shadow: 0 0 35px var(--scene-glow); }
+
+/* Actors: Cupid, love letters, sunny splashes and the waving elephant. */
+.festival-live-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --fest-play: paused; }
+.festival-live-scene[data-motion="running"] { --fest-play: running; }
+.festival-live-scene svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; }
+body[data-festival] .cafe-lobby-heading > .festival-live-scene { max-width: none; }
+.fest-atmosphere { position: absolute; inset: -20%; background: radial-gradient(ellipse at 65% 25%, var(--scene-glow), transparent 60%); opacity: .8; }
+.fest-scene-art { position: absolute; inset: auto -2% -2%; height: 47%; background: var(--fest-art) center bottom / cover no-repeat; opacity: .65; mask-image: linear-gradient(transparent, #000 22%); }
+.festival-live-welcome .fest-scene-art { left: -8%; width: 116%; bottom: 14%; height: 70%; background-size: contain; opacity: 1; mask-image: none; }
+.festival-live-lobby .fest-scene-art { left: 40%; width: 65%; top: -20%; height: 135%; background-size: contain; opacity: 1; mask-image: none; }
+.fest-parallax { position: absolute; inset: 0; transform: translate3d(calc(var(--fest-look-x, 0) * 9px), calc(var(--fest-look-y, 0) * 5px), 0); transition: transform .45s ease-out; }
+.fest-sidekick { position: absolute; filter: drop-shadow(0 4px 10px #0003); }
+.fest-sidekick-left { left: 0; top: 34%; width: 125px; }
+.fest-sidekick-right { right: 0; top: 28%; width: 160px; }
+.fest-sky-traveler { position: absolute; right: 9%; top: 4%; width: 85px; }
+.fest-canopy { display: flex; justify-content: space-around; position: absolute; top: 0; left: 0; right: 0; height: 45px; }
+.fest-canopy svg { width: 23px; height: 23px; margin-top: calc(5px + var(--hang-index) * 2px); filter: drop-shadow(0 0 5px #eac58d55); transform-origin: 50% -20px; }
+.fest-canopy::before { content: ''; position: absolute; inset: -24px -10px auto; height: 38px; border-bottom: 1px solid var(--fest-gold); border-radius: 0 0 50% 50%; opacity: .6; }
+.festival-live-welcome .fest-sidekick-left { left: 5%; top: 48%; width: clamp(95px, 11vw, 155px); }
+.festival-live-welcome .fest-sidekick-right { right: 2%; top: 39%; width: clamp(125px, 15vw, 205px); }
+.festival-live-welcome .fest-sky-traveler { top: 11%; right: 9%; width: 105px; }
+.festival-live-lobby .fest-sidekick-left { left: 57%; top: 52%; width: 100px; }
+.festival-live-lobby .fest-sidekick-right { right: 6%; top: 39%; width: 148px; }
+.festival-live-lobby .fest-sky-traveler { top: -4%; right: 28%; width: 84px; }
+.festival-live-memory .fest-sidekick-left, .festival-live-quiz .fest-sidekick-left { left: -8px; top: auto; bottom: 0; width: 80px; opacity: .35; }
+.festival-live-memory .fest-sidekick-right, .festival-live-quiz .fest-sidekick-right { right: -10px; top: auto; bottom: 5%; width: 90px; opacity: .5; }
+.festival-live-memory .fest-scene-art, .festival-live-quiz .fest-scene-art { opacity: .08; height: 100%; }
+.festival-live-memory .fest-sky-traveler, .festival-live-quiz .fest-sky-traveler { width: 54px; opacity: .4; }
+.festival-live-claw { z-index: 0; }
+.festival-live-claw .fest-sidekick-left { width: 95px; top: 46%; }
+.festival-live-claw .fest-sidekick-right { width: 140px; top: 38%; right: 3%; }
+.festival-live-claw .fest-scene-art { display: none; }
+.festival-live-claw .fest-sky-traveler { width: 66px; right: 21%; top: 15%; }
+.fest-cupid-wings, .fest-cupid-body, .fest-cupid-bow, .fest-letter-heart, .fest-letter-body, .fest-elephant-body, .fest-elephant-ear, .fest-elephant-trunk, .fest-floating-flower, .fest-bowl-body, .fest-sun-rays { transform-box: fill-box; transform-origin: 50% 70%; }
+.fest-cupid-wings { transform-origin: 50% 40%; }
+.fest-elephant-ear { transform-origin: 90% 30%; }
+.fest-elephant-trunk { transform-origin: 0 30%; }
+.fest-sun-rays { transform-origin: 50% 50%; }
+.fest-ripples { display: none; position: absolute; inset: auto -10% -5%; height: 32%; }
+body[data-theme="songkran"] .fest-ripples { display: block; }
+.fest-ripples i { position: absolute; left: 20%; bottom: 0; width: 60%; height: 70%; border: 2px solid #c4fff03b; border-radius: 50%; opacity: 0; }
+.festival-ambient { position: absolute; inset: 0; max-height: 1100px; overflow: hidden; pointer-events: none; z-index: 3; }
+.fest-mote { position: absolute; top: 0; left: var(--mote-x); width: var(--mote-size); height: var(--mote-size); opacity: 0; fill: none; }
+.festival-burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 6; }
+.festival-burst svg { position: absolute; top: var(--burst-y); left: var(--burst-x); width: var(--piece-size); height: var(--piece-size); opacity: 0; fill: none; }
+body[data-festival] .festival-progress { display: flex; position: absolute; bottom: -13px; left: 50%; translate: -50% 0; gap: 9px; padding: 3px 14px; border-radius: 20px; border: 1px solid var(--fest-gold); background: var(--night-panel); z-index: 1; }
+.festival-progress span { opacity: .3; font-size: 16px; transition: opacity .3s, scale .3s, text-shadow .3s; }
+.festival-progress span.is-lit { opacity: 1; scale: 1.1; color: var(--festive); text-shadow: 0 0 12px var(--festive); }
+body[data-festival] .festival-energized .fest-sidekick { filter: drop-shadow(0 0 18px var(--scene-glow)); }
+
+/* The preset cards show a miniature of the real scene. */
+[data-preset="valentine"] .theme-preview, [data-preset="songkran"] .theme-preview { position: relative; isolation: isolate; overflow: hidden; min-height: 202px; background: #38172c; color: #f8d0be; }
+[data-preset="songkran"] .theme-preview { background: #0b4a5a; color: #ffe6a6; }
+[data-preset="valentine"] .theme-preview::before, [data-preset="songkran"] .theme-preview::before { content: ''; position: absolute; inset: -23% -7% -3% 15%; z-index: -1; background: url('../assets/valentine-garden.svg') right center / contain no-repeat; opacity: .85; }
+[data-preset="songkran"] .theme-preview::before { background-image: url('../assets/songkran-riverside.svg'); }
+[data-preset="valentine"] .theme-preview > svg, [data-preset="songkran"] .theme-preview > svg { margin-right: 55%; filter: drop-shadow(0 0 15px #efb99b66); }
+[data-preset="valentine"] .theme-preview-caption, [data-preset="songkran"] .theme-preview-caption { margin-right: 30%; font-size: 8px; letter-spacing: 1.2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    body[data-festival] .festival-live-scene * { animation-play-state: var(--fest-play) !important; }
+    body[data-festival] .fest-cupid-wings { animation: fest-wing-flap .9s ease-in-out infinite alternate; }
+    body[data-festival] .fest-cupid-body { animation: fest-cupid-float 3s ease-in-out infinite; }
+    body[data-festival] .fest-cupid-bow { animation: fest-bow-shoot 4s ease-in-out infinite; }
+    body[data-festival] .fest-letter-body { animation: fest-letter-rock 5s ease-in-out infinite; }
+    body[data-festival] .fest-letter-heart { animation: fest-love-pop 4s ease-in-out infinite; }
+    body[data-festival] .fest-balloon { animation: fest-balloon-bob 5s ease-in-out infinite; }
+    body[data-festival] .gold-balloon { animation-delay: -2.5s; }
+    body[data-festival] .fest-elephant-body { animation: fest-elephant-dance 3s ease-in-out infinite; }
+    body[data-festival] .fest-elephant-ear { animation: fest-ear-flap 2s ease-in-out infinite alternate; }
+    body[data-festival] .fest-elephant-trunk { animation: fest-trunk-play 2.4s ease-in-out infinite; }
+    body[data-festival] .fest-water-jet { animation: fest-water-flow 1s linear infinite; }
+    body[data-festival] .jet-two { animation-duration: 1.4s; }
+    body[data-festival] .fest-splash-drops { animation: fest-droplets .9s ease-out infinite; }
+    body[data-festival] .fest-bowl-body { animation: fest-bowl-float 4s ease-in-out infinite; }
+    body[data-festival] .fest-floating-flower { animation: fest-flower-turn 8s ease-in-out infinite alternate; }
+    body[data-festival] .fest-bowl-droplets { animation: fest-droplets 2.5s ease-out infinite; }
+    body[data-festival] .fest-sun-rays { animation: fest-sun-turn 24s linear infinite; }
+    body[data-festival] .fest-canopy svg { animation: fest-canopy-sway 4s ease-in-out calc(var(--hang-index) * -.4s) infinite alternate; }
+    body[data-festival] .fest-atmosphere { animation: fest-haze-breathe 10s ease-in-out infinite alternate; }
+    body[data-festival] .fest-ripples i { animation: fest-ripple 4s ease-out infinite; }
+    body[data-festival] .fest-ripples i:nth-child(2) { animation-delay: -1.3s; }
+    body[data-festival] .fest-ripples i:nth-child(3) { animation-delay: -2.6s; }
+    body[data-festival] .fest-mote { animation: fest-heart-rise var(--mote-time) linear var(--mote-delay) infinite; animation-play-state: paused; }
+    body[data-festival] .festival-ambient[data-motion="running"] .fest-mote { animation-play-state: running; }
+    body[data-theme="songkran"] .fest-mote { animation-name: fest-flower-fall; }
+    body[data-festival] .festival-burst svg { animation: fest-celebrate 1.25s cubic-bezier(.15,.7,.3,1) var(--piece-delay) both; }
+    body[data-festival] [data-festival-phase="working"] .fest-cupid-wings, body[data-festival] .festival-energized .fest-cupid-wings { animation-duration: .35s; }
+    body[data-festival] [data-festival-phase="working"] .fest-water-jet, body[data-festival] .festival-energized .fest-water-jet { animation-duration: .35s; stroke-width: 7; }
+    body[data-festival] [data-festival-phase="working"] .fest-elephant-ear { animation-duration: .5s; }
+    body[data-festival] .page.active .memory-art-grid { animation: fest-card-float 5s ease-in-out infinite; }
+    body[data-festival] .page.active .mini-claw-capsule { animation: fest-cupid-float 3s ease-in-out infinite; }
+    body[data-festival] .page.active .mini-quiz { animation: fest-card-float 6s ease-in-out infinite; }
+    @keyframes fest-wing-flap { from { transform: scaleX(.82) rotate(-4deg); } to { transform: scaleX(1.12) rotate(4deg); } }
+    @keyframes fest-cupid-float { 50% { translate: 0 -9px; rotate: -3deg; } }
+    @keyframes fest-bow-shoot { 0%, 70%, 100% { transform: translateX(0) rotate(0); } 80% { transform: translateX(-5px) rotate(-7deg); } 88% { transform: translateX(7px) rotate(3deg); } }
+    @keyframes fest-letter-rock { 25% { rotate: -4deg; } 75% { rotate: 4deg; } }
+    @keyframes fest-love-pop { 0%, 100% { transform: translateY(19px) scale(.72); opacity: .5; } 35%, 70% { transform: translateY(-17px) scale(1.05); opacity: 1; } }
+    @keyframes fest-balloon-bob { 50% { translate: 5px -14px; rotate: 5deg; } }
+    @keyframes fest-elephant-dance { 25% { translate: 0 -4px; rotate: -2deg; } 75% { translate: 0 0; rotate: 2deg; } }
+    @keyframes fest-ear-flap { to { transform: rotate(11deg) scaleX(.8); } }
+    @keyframes fest-trunk-play { 50% { transform: rotate(-8deg); } }
+    @keyframes fest-water-flow { to { stroke-dashoffset: -90; } }
+    @keyframes fest-droplets { 0%, 100% { opacity: 0; translate: 0 6px; } 40% { opacity: 1; translate: -4px -7px; } 90% { opacity: 0; translate: -10px -13px; } }
+    @keyframes fest-bowl-float { 50% { translate: 0 -6px; } }
+    @keyframes fest-flower-turn { to { transform: rotate(22deg); } }
+    @keyframes fest-sun-turn { to { transform: rotate(360deg); } }
+    @keyframes fest-canopy-sway { from { rotate: -10deg; } to { rotate: 10deg; } }
+    @keyframes fest-haze-breathe { to { transform: translateX(6%) scale(1.1); opacity: .4; } }
+    @keyframes fest-ripple { from { transform: scale(.3); opacity: .7; } to { transform: scale(1.4); opacity: 0; } }
+    @keyframes fest-heart-rise { from { transform: translate3d(0, 1000px, 0) rotate(-15deg); opacity: 0; } 12%, 75% { opacity: .35; } to { transform: translate3d(var(--mote-drift), -50px, 0) rotate(35deg); opacity: 0; } }
+    @keyframes fest-flower-fall { from { transform: translate3d(0, -50px, 0) rotate(0); opacity: 0; } 12%, 75% { opacity: .45; } to { transform: translate3d(var(--mote-drift), 1100px, 0) rotate(180deg); opacity: 0; } }
+    @keyframes fest-celebrate { 0% { opacity: 0; transform: translate(0, 0) scale(.2); } 15% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.5); } }
+    @keyframes fest-card-float { 50% { translate: 0 -7px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+    body[data-festival] .festive-only, body[data-festival] .festive-only * { animation: none !important; }
+    body[data-festival] :is(.festival-ambient, .festival-burst) { display: none; }
+    body[data-festival] .fest-parallax { transform: none; transition: none; }
+}
+@media (min-width: 701px) {
+    body[data-festival] #page-wheel .app-header { min-height: 74px; padding-block: 15px; }
+    body[data-festival] #page-wheel .page-content { padding-top: 22px; padding-bottom: 24px; }
+    body[data-festival] #page-wheel .play-tabs { margin: 0 0 16px; }
+    body[data-festival] #page-wheel .title-row { margin-bottom: 16px; }
+    body[data-festival] #page-wheel .title-row .page-title { font-size: clamp(25px, 2.4vw, 33px); }
+    body[data-festival] #page-wheel .page-subtitle { margin-top: 5px; font-size: 14px; }
+    body[data-festival] #page-wheel .wheel-stage { padding: 23px 58px 18px; }
+    body[data-festival] #page-wheel .wheel-ritual { width: min(100%, 380px, 40svh); margin-block: 30px 26px; }
+}
+@media (max-width: 700px) {
+    body[data-festival] .hero-visual-panel { min-height: 475px; padding: 26px; }
+    body[data-festival] .hero-quote { margin-top: 290px; font-size: 36px; }
+    .festival-live-welcome .fest-scene-art { bottom: 15%; height: 78%; width: 120%; left: -5%; }
+    .festival-live-welcome .fest-sidekick-left { width: 77px; top: 48%; left: 0; }
+    .festival-live-welcome .fest-sidekick-right { width: 125px; top: 37%; right: -3%; }
+    .festival-live-welcome .fest-sky-traveler { width: 70px; top: 14%; right: 9%; }
+    body[data-festival] .cafe-lobby-heading { display: block; min-height: 505px; padding: 28px 25px 260px; }
+    body[data-festival] .cafe-lobby-heading > div:not(.festival-live-scene):not(.xmas-theatre) { max-width: 100%; }
+    body[data-festival] #page-guest .cafe-lobby-heading .page-title { font-size: 30px; }
+    body[data-festival] .cafe-lobby-heading .page-subtitle { font-size: 13px; max-width: 95%; }
+    body[data-festival] .lobby-season { top: auto; bottom: 15px; right: 15px; font-size: 10px; }
+    .festival-live-lobby .fest-scene-art { left: -7%; width: 119%; top: auto; bottom: -20px; height: 320px; }
+    .festival-live-lobby .fest-sidekick-left { left: 0; top: auto; bottom: 2%; width: 75px; }
+    .festival-live-lobby .fest-sidekick-right { right: 2%; top: auto; bottom: 5%; width: 115px; }
+    .festival-live-lobby .fest-sky-traveler { top: 40%; right: 4%; width: 67px; }
+    .festival-live-wheel .fest-sidekick-left { left: -4%; top: 29%; width: 70px; }
+    .festival-live-wheel .fest-sidekick-right { right: -5%; top: 26%; width: 90px; }
+    .festival-live-wheel .fest-sky-traveler { right: 3%; top: 8%; width: 43px; }
+    .fest-canopy svg { width: 18px; height: 18px; }
+    .festival-live-claw .fest-sidekick-left { width: 70px; }
+    .festival-live-claw .fest-sidekick-right { width: 100px; }
+    .festival-live-claw .fest-sky-traveler { width: 45px; }
+    .festival-live-memory .fest-sidekick-left, .festival-live-quiz .fest-sidekick-left { width: 55px; opacity: .25; }
+    .festival-live-memory .fest-sidekick-right, .festival-live-quiz .fest-sidekick-right { width: 65px; opacity: .35; }
+    body[data-festival] .wheel-spell-badge { max-width: 88%; padding: 9px 12px; font-size: 7px; letter-spacing: .7px; text-align: center; }
+    body[data-festival] .season-game-banner { gap: 9px; font-size: 8px; letter-spacing: 1px; }
+    body[data-festival] .claw-marquee { gap: 7px; padding-inline: 12px; }
+    body[data-festival] .claw-marquee strong { font-size: 18px; }
+    [data-preset="valentine"] .theme-preview, [data-preset="songkran"] .theme-preview { min-height: 180px; }
+    [data-preset="valentine"] .theme-preview > svg, [data-preset="songkran"] .theme-preview > svg { width: 45px; height: 45px; margin-right: 40%; }
+    [data-preset="valentine"] .theme-preview-caption, [data-preset="songkran"] .theme-preview-caption { font-size: 6px; margin-right: 0; letter-spacing: .7px; }
+}
