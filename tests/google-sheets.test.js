@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, webcrypto } = require('node:crypto');
 
 function backend() {
     const sheets = new Map(), properties = new Map([['ADMIN_PASSWORD', 'test-password']]), sessions = new Map();
@@ -66,7 +66,7 @@ function client(server, options = {}) {
             removeItem: key => data.delete(key), key: index => [...data.keys()][index] ?? null, get length() { return data.size; } },
         sessionStorage: { getItem: () => '', setItem() {}, removeItem() {} },
         window: { JAO_CONFIG: { googleSheetsUrl: options.demo ? '' : 'https://script.google.com/macros/s/test-endpoint/exec' },
-            crypto: { randomUUID }, addEventListener() {} },
+            crypto: options.crypto ?? { randomUUID }, addEventListener() {} },
         document: { dispatchEvent() {}, addEventListener: (name, callback) => listeners.set(name, callback) },
         CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
         fetch: async (url, init) => {
@@ -248,6 +248,19 @@ test('lost draw responses retry with the same ID without consuming another prize
     const result = await store.draw('claw');
     assert.equal(result.value.logs.length, 1);
     assert.equal(server.call({ action: 'get', game: 'claw' }).version, 1);
+});
+
+test('wheel draws over LAN HTTP work without randomUUID and safely retry', async () => {
+    const server = backend();
+    const crypto = { getRandomValues: webcrypto.getRandomValues.bind(webcrypto) };
+    const store = client(server, { crypto, loseDraw: true });
+    await store.ready;
+    const first = await store.draw('wheel');
+    const second = await store.draw('wheel');
+    assert.equal(first.version, 1);
+    assert.equal(second.version, 2);
+    assert.equal(second.value.logs.length, 2);
+    assert.equal(new Set(second.value.logs.map(log => log.id)).size, 2);
 });
 
 test('offline cloud mode never falls back to a successful local save; empty URL enables demo', async () => {

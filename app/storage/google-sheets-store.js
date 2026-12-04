@@ -41,6 +41,13 @@
         document.dispatchEvent(new CustomEvent('jao:connection', { detail: { state, message } }));
     }
     function changed(game) { document.dispatchEvent(new CustomEvent('jao:storechange', { detail: { game } })); }
+    function createRequestId() {
+        const crypto = window.crypto;
+        if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+        // getRandomValues is also available when the app is served over LAN HTTP.
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    }
     async function request(action, payload = {}) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 25000);
@@ -151,10 +158,10 @@
         },
         logout() { token = ''; try { sessionStorage.removeItem('jao.sheets.session'); } catch (_) {} },
         hasSession: () => Boolean(token),
-        draw: game => mutate(game, 'draw', { requestId: window.crypto.randomUUID() }),
+        draw: game => mutate(game, 'draw', { requestId: createRequestId() }),
         restock(game) {
             if (!cache.has(game)) throw new Error('ยังอ่านข้อมูลร้านไม่ได้ กรุณาเชื่อมต่อใหม่');
-            return mutate(game, 'restock', { version: cache.get(game).version, requestId: window.crypto.randomUUID() });
+            return mutate(game, 'restock', { version: cache.get(game).version, requestId: createRequestId() });
         },
         recordPlay(game, play) {
             if (!playQueue.some(item => item.game === game && item.play.id === play.id && item.play.stage === play.stage)) {
