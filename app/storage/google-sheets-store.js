@@ -14,6 +14,9 @@
     const pending = new Set();
     let token = '';
     let polling = false;
+    let snapshotInFlight = null;
+    let lastCheck = 0;
+    let loading = true;
     let siteMissing = false;
     const PLAY_QUEUE_PREFIX = 'jao.pending-play.v1:';
     function playKey(item) { return PLAY_QUEUE_PREFIX + item.game + ':' + item.play.id + ':' + item.play.stage; }
@@ -65,12 +68,27 @@
             throw error;
         } finally { clearTimeout(timeout); }
     }
-    async function refreshAll() {
-        const result = await request('snapshot');
-        const wasMissing = siteMissing;
-        siteMissing = !Object.hasOwn(result.states, 'site');
-        Object.entries(result.states).forEach(([game, item]) => { if (!pending.has(game)) { cache.set(game, item); changed(game); } });
-        if (siteMissing && !wasMissing) { cache.delete('site'); changed('site'); }
+    function refreshAll() {
+        if (snapshotInFlight) return snapshotInFlight;
+        lastCheck = Date.now();
+        const before = new Map(cache);
+        snapshotInFlight = request('snapshot').then(result => {
+            const wasMissing = siteMissing;
+            siteMissing = !Object.hasOwn(result.states, 'site');
+            Object.entries(result.states).forEach(([game, item]) => {
+                const current = cache.get(game);
+                if (!pending.has(game) && item.version !== current?.version &&
+                    (current === before.get(game) || item.version > current?.version)) {
+                    cache.set(game, item);
+                    changed(game);
+                }
+            });
+            if (siteMissing && !wasMissing) { cache.delete('site'); changed('site'); }
+        }).finally(() => {
+            loading = false;
+            snapshotInFlight = null;
+        });
+        return snapshotInFlight;
     }
     async function mutate(game, action, payload) {
         if (pending.has(game)) throw new Error('กำลังบันทึกข้อมูล กรุณารอสักครู่');
@@ -148,7 +166,8 @@
             return flushPlays();
         },
         retryPlays: flushPlays,
-        refreshAll
+        refreshAll,
+        isLoading: () => loading
     };
     api.ready = refreshAll();
     // The first request can fail before the deferred bootstrap script attaches its handler.
@@ -156,16 +175,13 @@
     api.ready.then(() => { if (playQueue.length) return flushPlays(); }).catch(() => {});
     window.SharedStore = Object.freeze(api);
     async function poll() {
-        if (polling || document.hidden) return;
+        if (polling || snapshotInFlight || document.hidden || Date.now() - lastCheck < 5000) return;
         polling = true;
+        lastCheck = Date.now();
         try {
             const latest = await request('versions');
-            for (const game of Object.values(games)) {
-                if (pending.has(game) || !Object.hasOwn(latest.versions, game) ||
-                    cache.get(game)?.version === latest.versions[game]) continue;
-                const result = await request('get', { game });
-                if (!pending.has(game)) { cache.set(game, result); changed(game); }
-            }
+            if (Object.entries(latest.versions).some(([game, version]) =>
+                !pending.has(game) && cache.get(game)?.version !== version)) await refreshAll();
         } catch (_) { /* The connection indicator offers an explicit retry. */ }
         finally { polling = false; }
     }

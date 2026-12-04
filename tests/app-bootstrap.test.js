@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const http = require('node:http');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-async function boot(t, cloud, actualConfig = false) {
+async function boot(t, cloud, actualConfig = false, options = {}) {
     const requests = [], errors = [];
     const publicFiles = require('../scripts/public-files.cjs');
     const server = http.createServer((request, response) => {
@@ -18,7 +18,8 @@ async function boot(t, cloud, actualConfig = false) {
             if (!publicFiles.includes(name)) { response.writeHead(404).end(); return; }
             const source = name === 'app/app-config.js' && !actualConfig
                 ? 'window.JAO_CONFIG = ' + JSON.stringify({
-                    googleSheetsUrl: cloud ? 'https://script.google.com/macros/s/test/exec' : ''
+                    googleSheetsUrl: cloud ? 'https://script.google.com/macros/s/test/exec' : '',
+                    publishedTheme: options.publishedTheme
                 }) + ';'
                 : fs.readFileSync(path.join(ROOT, name));
             response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
@@ -38,7 +39,7 @@ async function boot(t, cloud, actualConfig = false) {
             w.ResizeObserver = class { observe() {} disconnect() {} };
             w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
             w.HTMLDialogElement.prototype.close = function () { this.open = false; };
-            w.fetch = async () => { throw new Error('Offline test'); };
+            w.fetch = options.fetch || (async () => { throw new Error('Offline test'); });
         }
     });
     t.after(() => dom.window.close());
@@ -64,6 +65,26 @@ test('failed cloud bootstrap still opens the interface and blocks unsaved stock 
     w.document.querySelector('.continue-guest-button').click();
     w.document.querySelector('#page-guest [data-page="page-wheel"]').click();
     assert.equal(w.document.getElementById('spin-button').disabled, true);
+    assert.deepEqual(errors, []);
+});
+
+test('guest navigation and the published theme are ready while the shop snapshot is pending', async t => {
+    let respond;
+    const snapshot = new Promise(resolve => { respond = resolve; });
+    const { w, errors } = await boot(t, true, false, {
+        fetch: () => snapshot,
+        publishedTheme: 'christmas'
+    });
+    assert.equal(w.SharedStore.isLoading(), true);
+    assert.equal(w.document.body.dataset.theme, 'christmas');
+    w.document.querySelector('.continue-guest-button').click();
+    w.document.querySelector('#page-guest [data-page="page-wheel"]').click();
+    assert.equal(w.document.querySelector('.page.active').id, 'page-wheel');
+    assert.equal(w.document.getElementById('spin-button').disabled, true);
+    respond({ ok: true, json: async () => ({ ok: true, states: {} }) });
+    await w.SharedStore.ready;
+    assert.equal(w.SharedStore.isLoading(), false);
+    assert.equal(w.document.body.dataset.theme, 'christmas');
     assert.deepEqual(errors, []);
 });
 

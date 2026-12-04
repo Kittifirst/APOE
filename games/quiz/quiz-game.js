@@ -107,6 +107,7 @@
             leaderboardRows($('quiz-leaderboard'), 5, false);
         }
         function start(event) {
+            if (persistentStore.isLoading?.()) { event.preventDefault(); notify('กำลังโหลดข้อมูลเกม กรุณารอสักครู่'); return; }
             event.preventDefault();
             var name = $('quiz-name').value.trim().replace(/\s+/g, ' ');
             if (!name) { $('quiz-name-error').hidden = false; $('quiz-name').focus(); return; }

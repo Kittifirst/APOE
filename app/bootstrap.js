@@ -1,7 +1,7 @@
 (() => {
     'use strict';
     // The shop-admin fields stay hidden until the button is pressed. Handled here, not in main.js:
-    // main.js arrives only after the shop data, and a slow network made the press do nothing.
+    // The button also works while the app script is still loading.
     const login = document.getElementById('login-form');
     const fields = document.getElementById('admin-fields');
     if (login && fields) login.addEventListener('submit', event => {
@@ -30,10 +30,9 @@
     });
     update({ state: store.mode === 'sheets' ? 'loading' : 'demo', message: store.mode === 'sheets'
         ? 'กำลังเชื่อมต่อข้อมูลร้าน…' : store.mode === 'local' ? 'ข้อมูลจากเซิร์ฟเวอร์ในร้าน' : 'โหมดทดลอง · ข้อมูลเก็บในเครื่องนี้' });
-    Promise.resolve(store.ready).catch(() => update({ state: 'offline', message: 'เชื่อมต่อข้อมูลร้านไม่ได้ · กดเพื่อลองใหม่' })).then(() => {
-        const script = document.createElement('script');
-        const build = document.querySelector('meta[name="app-build"]')?.content || '1';
-        script.src = 'app/main.js?v=' + encodeURIComponent(build);
-        document.body.appendChild(script);
-    });
+    const script = document.createElement('script');
+    const build = document.querySelector('meta[name="app-build"]')?.content || '1';
+    script.src = 'app/main.js?v=' + encodeURIComponent(build);
+    document.body.appendChild(script);
+    Promise.resolve(store.ready).catch(() => update({ state: 'offline', message: 'เชื่อมต่อข้อมูลร้านไม่ได้ · กดเพื่อลองใหม่' }));
 })();

@@ -843,7 +843,7 @@ if (document.fonts && document.fonts.ready) {
         if (activePage === 'page-admin') updateEditorSummary();
     });
 }
-if (storageMessage) showToast(storageMessage);
+if (storageMessage && !persistentStore.isLoading?.()) showToast(storageMessage);
 restoreSession();
 initializeNavigation();
 window.CafeThemes?.init({ store: persistentStore, isAdmin: () => isAdmin, showToast });

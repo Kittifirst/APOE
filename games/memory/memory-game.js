@@ -173,6 +173,7 @@
             });
         }
         function startGame() {
+            if (window.SharedStore?.isLoading?.()) { setStatus('กำลังโหลดข้อมูลเกม กรุณารอสักครู่'); return; }
             reportPlay('finish', 'cancelled');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null;
             config = load(); cards = makeCards(config); opened = []; matched = new Set(); secondsLeft = config.timeLimit; locked = false;

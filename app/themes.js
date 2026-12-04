@@ -151,7 +151,9 @@
         const ornaments = decoration('christmas-only christmas-ornaments');
         for (let index = 0; index < 4; index++) ornaments.append(document.createElement('i'));
         document.querySelector('.wheel-stage').append(ornaments);
-        let saved = 'halloween', selected = saved, busy = false, available = false, outdated = false;
+        const configured = store.mode === 'sheets' && window.JAO_CONFIG?.publishedTheme;
+        let saved = Object.hasOwn(themes, configured) ? configured : 'halloween';
+        let selected = saved, busy = false, available = false, outdated = false;
         const panel = document.createElement('section');
         panel.className = 'panel theme-panel';
         panel.setAttribute('aria-labelledby', 'theme-title');
@@ -192,6 +194,11 @@
         }
         function read() {
             if (busy) return;
+            if (!previewTheme && store.isLoading?.()) {
+                status.textContent = 'กำลังอ่านธีมของร้าน…';
+                render();
+                return;
+            }
             try {
                 const raw = store.getItem(KEY);
                 const value = previewTheme ? { version: 1, theme: previewTheme } : raw ? JSON.parse(raw) : { version: 1, theme: 'halloween' };
@@ -268,6 +275,7 @@
         window.StoreBranding?.init({ store, isAdmin, showToast });
         apply(saved);
         read();
+        if (store.isLoading?.()) store.ready.then(read, read);
         if (previewTheme) {
             const previewPages = { wheel: 'page-wheel', memory: 'page-memory', claw: 'page-claw', quiz: 'page-quiz', lobby: 'page-guest' };
             const destination = previewPages[previewParameters.get('previewGame')];
