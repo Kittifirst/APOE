@@ -108,6 +108,9 @@ function restoreSession() {
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
         if (!saved || typeof saved !== 'object') return;
         isAdmin = saved.isAdmin === true && (persistentStore.mode !== 'sheets' || persistentStore.hasSession());
+        // A new shop visit starts at the welcome screen. Browser history still
+        // restores an explicit reload or Back/Forward entry in initializeNavigation.
+        if (persistentStore.mode === 'sheets' || persistentStore.mode === 'local') return;
         const page = PAGE_IDS.includes(saved.page)
             ? saved.page : 'page-guest';
         switchPage(page);
@@ -371,8 +374,32 @@ async function spinWheel() {
                 renderGame();
                 return;
             }
-            // Cloud draws choose and commit on the server before revealing the award.
-            const cloudDraw = persistentStore.mode === 'sheets' ? await persistentStore.draw('wheel') : null;
+            let cloudDraw = null;
+            if (persistentStore.mode === 'sheets') {
+                // Rotate without a target until the server has committed the award.
+                $('spin-label').textContent = 'กำลังหมุน…';
+                $('spin-status').textContent = 'กำลังยืนยันผลกับร้าน…';
+                const wheel = $('game-wheel');
+                const initialRotation = rotation;
+                const waitingSince = performance.now();
+                const waitFrame = now => {
+                    if (token !== spinToken) return;
+                    rotation = (initialRotation + Math.max(0, now - waitingSince) * 0.55) % 360;
+                    wheel.style.transform = 'rotate(' + rotation + 'deg)';
+                    animationId = requestAnimationFrame(waitFrame);
+                };
+                const reduced = window.CafeMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)');
+                if (!reduced?.matches) animationId = requestAnimationFrame(waitFrame);
+                try {
+                    cloudDraw = await persistentStore.draw('wheel');
+                } finally {
+                    if (token === spinToken && animationId !== null) {
+                        cancelAnimationFrame(animationId);
+                        animationId = null;
+                    }
+                }
+                if (token !== spinToken) return;
+            }
             if (!cloudDraw) await writeState(state);
             else {
                 adoptState(cloudDraw.value);
@@ -383,8 +410,8 @@ async function spinWheel() {
             drawWheel($('game-wheel'), segments, rotation);
             const selectedIndex = cloudDraw ? segments.findIndex(item => item.id === cloudDraw.prize.id) : engine.chooseWeightedSegment(segments, randomUnit);
             const startRotation = rotation;
-            const target = engine.rotationForSegment(startRotation, selectedIndex, segments.length, 6);
-            const duration = 4600;
+            const target = engine.rotationForSegment(startRotation, selectedIndex, segments.length, cloudDraw ? 1 : 6);
+            const duration = cloudDraw ? 1500 : 4600;
             const started = performance.now();
             $('spin-label').textContent = 'กำลังหมุน…';
             $('spin-status').textContent = 'ลุ้นไปด้วยกัน… วงล้อกำลังเลือกของให้คุณ';

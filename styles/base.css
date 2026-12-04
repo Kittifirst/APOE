@@ -559,3 +559,6 @@ h2 { font-size: 17px; font-weight: 700; }
     .claw-drop { grid-column: 2; width: 75px; justify-self: center; }
 }
 .credentials-form[hidden] { display: none; }
+
+/* Wait for the theme copy and colors instead of painting the old season first. */
+body:not([data-theme-ready]) .page { visibility: hidden; }

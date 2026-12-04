@@ -227,6 +227,33 @@ test('each inner page has a Back button that uses the same browser history', { t
     assert.equal(f.w.history.length, 3);
 });
 
+test('a new shop entry shows Admin and the wheel moves while the server commits', async t => {
+    const wheelState = require('../games/wheel/wheel-state.js');
+    const wheel = wheelState.create(require('../games/wheel/wheel-engine.js').DEFAULT_SETTINGS);
+    const prize = wheel.settings.items.find(item => item.quantity > 0 && item.weight > 0);
+    let confirmDraw;
+    const f = fixture(t, { setup(w) {
+        w.sessionStorage.setItem('all-jao-games.wheel.session.v1', JSON.stringify({ isAdmin: false, page: 'page-wheel' }));
+        w.SharedStore = {
+            mode: 'sheets',
+            getItem: key => key === 'all-jao-games.wheel.v2' ? JSON.stringify(wheel) : null,
+            draw: () => new Promise(resolve => { confirmDraw = resolve; })
+        };
+    } });
+    assert.equal(f.page(), 'page-login');
+    f.go('page-wheel');
+    f.click('spin-button');
+    await f.advance(200);
+    const first = f.$('game-wheel').style.transform;
+    await f.advance(200);
+    assert.notEqual(f.$('game-wheel').style.transform, first);
+    assert.equal(f.$('result-dialog').open, false);
+    const value = wheelState.award(wheel, prize.id, 'test-draw', new Date().toISOString());
+    confirmDraw({ value, prize });
+    await f.advance(1700);
+    assert.equal(f.$('result-dialog').open, true);
+});
+
 test('a restored session has a safe in-app Back destination without leaving the site', t => {
     const f = fixture(t, { setup(w) {
         w.sessionStorage.setItem('all-jao-games.wheel.session.v1', JSON.stringify({ isAdmin: false, page: 'page-memory' }));

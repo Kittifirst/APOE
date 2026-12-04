@@ -1,6 +1,7 @@
 (() => {
     'use strict';
     const KEY = 'all-jao-games.site.v1';
+    const CACHED_THEME = 'jao.shop-theme.v1';
     const themes = {
         halloween: {
             name: 'Halloween', color: '#21182d', mark: 'i-pumpkin',
@@ -103,6 +104,7 @@
         text('#result-dialog .dialog-content > .micro-copy', theme.resultNote);
         document.querySelectorAll('.pumpkin-mark use, .wheel-prize-orb use, .season-banner-icon use, .festival-emblem use').forEach(use => use.setAttribute('href', '#' + theme.mark));
         ['wheel', 'memory', 'claw', 'quiz'].forEach((game, index) => text('#page-' + game + ' .season-game-label', theme.games[index]));
+        document.body.dataset.themeReady = '';
         document.dispatchEvent(new CustomEvent('jao:themechange', { detail: { theme: id, copy: {
             welcomeTitle: theme.welcome.join('\n'), welcomeDescription: theme.intro, heroQuote: theme.quote.join('\n'),
             lobbyTitle: theme.title, lobbyNote: theme.note, wheelTitle: theme.wheelTitle, wheelDescription: theme.wheelSubtitle,
@@ -151,8 +153,17 @@
         const ornaments = decoration('christmas-only christmas-ornaments');
         for (let index = 0; index < 4; index++) ornaments.append(document.createElement('i'));
         document.querySelector('.wheel-stage').append(ornaments);
-        const configured = store.mode === 'sheets' && window.JAO_CONFIG?.publishedTheme;
-        let saved = Object.hasOwn(themes, configured) ? configured : 'halloween';
+        const onlineShop = store.mode === 'sheets';
+        const configured = onlineShop && window.JAO_CONFIG?.publishedTheme;
+        let remembered;
+        if (onlineShop) {
+            try { remembered = localStorage.getItem(CACHED_THEME); } catch (_) {}
+        }
+        let saved = [remembered, configured].find(id => Object.hasOwn(themes, id)) || 'halloween';
+        function remember(theme) {
+            if (!onlineShop) return;
+            try { localStorage.setItem(CACHED_THEME, theme); } catch (_) {}
+        }
         let selected = saved, busy = false, available = false, outdated = false;
         const panel = document.createElement('section');
         panel.className = 'panel theme-panel';
@@ -205,6 +216,7 @@
                 if (value.version !== 1 || !Object.hasOwn(themes, value.theme)) throw new Error('ข้อมูลธีมไม่ถูกต้อง');
                 const wasDirty = selected !== saved;
                 saved = value.theme;
+                if (!previewTheme) remember(saved);
                 if (!wasDirty) selected = saved;
                 available = true;
                 outdated = false;
@@ -218,6 +230,7 @@
                     if (Object.hasOwn(themes, configured)) {
                         if (selected === saved) selected = configured;
                         saved = configured;
+                        remember(saved);
                         apply(isAdmin() ? selected : saved);
                     }
                     status.textContent = 'ธีมที่เผยแพร่: ' + themes[saved].name +
@@ -253,6 +266,7 @@
                 await store.setItem(KEY, JSON.stringify(next));
                 previewTheme = null;
                 saved = candidate;
+                remember(saved);
                 selected = saved;
                 apply(saved);
                 status.textContent = 'ใช้ธีม ' + themes[saved].name + ' กับทุกเกมแล้ว';
@@ -269,7 +283,7 @@
         });
         window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) read(); });
         document.addEventListener('jao:storechange', event => { if (event.detail.game === 'site') read(); });
-        document.addEventListener('jao:pagechange', () => { if (isAdmin()) read(); else { if (outdated) apply(saved); selected = saved; render(); } });
+        document.addEventListener('jao:pagechange', () => { if (!isAdmin()) { if (outdated) apply(saved); selected = saved; } render(); });
         window.ChristmasEffects?.init();
         window.FestivalEffects?.init();
         window.StoreBranding?.init({ store, isAdmin, showToast });
