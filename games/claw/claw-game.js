@@ -92,10 +92,10 @@
             return Math.max(0, Math.min(4, (chuteCenter - rail.offsetLeft) / rail.clientWidth * 4));
         }
         function move(step) {
-            if (busy || !$('page-claw').classList.contains('active')) return;
+            if (busy || !playable || !$('page-claw').classList.contains('active')) return;
             position = Math.round(Math.max(0, Math.min(4, position + step)) * 1000) / 1000;
             updatePosition();
-            $('claw-status').textContent = 'ตำแหน่งแขนคีบ ' + Math.round(position / 4 * 100) + '% · พร้อมคีบ';
+            if ($('claw-status').textContent !== 'พร้อมคีบ') $('claw-status').textContent = 'พร้อมคีบ';
         }
         function stopMoving() {
             clearTimeout(holdDelay);
@@ -195,13 +195,14 @@
             cancelAnimationFrame(gravityFrame);
             var pile = $('capsule-pile');
             var width = pile.clientWidth;
-            if (!width) return;
+            var capsules = Array.from(pile.querySelectorAll('.capsule:not(.is-picked)'));
+            if (!width || !capsules.length) return;
             var chute = pile.parentElement.querySelector('.prize-chute');
             var chuteRight = Math.max(0, chute.offsetLeft + chute.offsetWidth - pile.offsetLeft);
             var chuteTop = Math.max(0, chute.offsetHeight - 11);
-            var diameter = Math.max(36, Math.min(50, width * .065));
+            var diameter = capsules[0].offsetWidth;
             var radius = diameter / 2;
-            var bodies = Array.from(pile.querySelectorAll('.capsule:not(.is-picked)')).map(function (capsule, index) {
+            var bodies = capsules.map(function (capsule, index) {
                 capsule.classList.add('is-physics');
                 return {
                     element: capsule,
@@ -303,13 +304,21 @@
         }
         async function drop() {
             if (busy || !playable || !$('page-claw').classList.contains('active')) return;
+            var carriage = $('claw-carriage');
+            var resultDialog = $('claw-result-dialog');
+            var resultButton = resultDialog.querySelector('[data-close="claw-result-dialog"]');
             busy = true;
+            stopMoving();
             setControls(true);
             $('claw-status').textContent = 'กำลังหย่อนแขนคีบ…';
-            $('claw-carriage').classList.add('is-dropping');
+            carriage.classList.add('is-dropping');
             try {
                 await wait(850);
-                var result = await withLock(async function () {
+                var capsuleColor = pickVisibleCapsule() || '#c47c54';
+                $('claw-caught').style.setProperty('--caught-color', capsuleColor);
+                carriage.classList.add('has-capsule');
+                $('claw-status').textContent = 'คีบได้แล้ว! กำลังนำแคปซูลออกมา…';
+                var pendingAward = withLock(async function () {
                     if (persistentStore.mode === 'sheets') {
                         var drawn = await persistentStore.draw('claw');
                         state = drawn.value;
@@ -323,28 +332,28 @@
                     await save(next);
                     return { prize: chosen, next: next };
                 });
-                var capsuleColor = pickVisibleCapsule();
-                $('claw-caught').style.setProperty('--caught-color', capsuleColor || result.prize.color);
-                $('claw-carriage').classList.add('has-capsule');
-                $('claw-status').textContent = 'คีบได้แล้ว! กำลังนำแคปซูลออกมา…';
-                await wait(950);
-                $('claw-carriage').classList.remove('is-dropping');
+                // Observe early failures while the claw carries the capsule to the prize window.
+                pendingAward.catch(function () {});
+                await wait(220);
+                carriage.classList.remove('is-dropping');
+                await wait(730);
+                carriage.classList.add('is-delivering');
                 position = startPosition();
                 updatePosition();
-                $('claw-carriage').classList.add('is-delivering');
                 await wait(1000);
-                position = startPosition();
-                updatePosition();
-                var resultDialog = $('claw-result-dialog');
-                var resultButton = resultDialog.querySelector('[data-close="claw-result-dialog"]');
+                carriage.classList.remove('is-delivering', 'has-capsule');
                 resultDialog.classList.remove('is-opening', 'is-revealed');
-                $('claw-result-title').textContent = 'กำลังเปิดแคปซูล…';
+                resultDialog.style.setProperty('--capsule-color', capsuleColor);
+                $('claw-result-title').textContent = 'กำลังลุ้นของรางวัล…';
                 $('claw-result-prize').textContent = '';
                 $('claw-result-prize').hidden = true;
                 if (window.CafeMedia) window.CafeMedia.showRewardImage(resultDialog, '', '.capsule-reveal');
                 resultButton.disabled = true;
+                resultDialog.classList.add('is-waiting');
                 resultDialog.showModal();
-                void resultDialog.offsetWidth;
+                var result = await pendingAward;
+                resultDialog.classList.remove('is-waiting');
+                $('claw-result-title').textContent = 'กำลังเปิดแคปซูล…';
                 resultDialog.classList.add('is-opening');
                 await wait(1750);
                 $('claw-result-title').textContent = 'เปิดแคปซูลแล้ว!';
@@ -357,10 +366,14 @@
                 state = result.next;
                 updateStockCount();
             } catch (error) {
+                if (resultDialog.open) resultDialog.close();
+                latest();
+                renderCapsules();
                 $('claw-status').textContent = error.message || 'คีบไม่สำเร็จ กรุณาลองอีกครั้ง';
                 toast(error.message || 'คีบไม่สำเร็จ กรุณาลองอีกครั้ง');
             } finally {
-                $('claw-carriage').classList.remove('is-dropping', 'is-delivering', 'has-capsule');
+                resultDialog.classList.remove('is-waiting');
+                carriage.classList.remove('is-dropping', 'is-delivering', 'has-capsule');
                 position = startPosition();
                 busy = false;
                 syncGameControls(false);

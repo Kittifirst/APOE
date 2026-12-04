@@ -994,6 +994,62 @@ test('claw prevents page changes during award and corrupted stock cannot be over
     assert.equal(f.w.localStorage.getItem('all-jao-games.claw.v1'), '{broken');
 });
 
+test('claw releases the capsule before Sheets responds and reveals only a confirmed award', async t => {
+    const rules = require('../games/wheel/wheel-state.js');
+    const claw = require('../games/claw/claw-game.js');
+    for (const confirmed of [true, false]) {
+        await t.test(confirmed ? 'confirmed draw' : 'failed draw', async t => {
+            let saved = rules.create(claw.DEFAULT_SETTINGS), finish, draws = 0;
+            const prize = saved.settings.items[0];
+            const pending = new Promise(resolve => { finish = resolve; });
+            const f = fixture(t, { setup(w) {
+                w.SharedStore = {
+                    mode: 'sheets',
+                    getItem: key => key === claw.STORAGE_KEY ? JSON.stringify(saved) : null,
+                    async draw(game) {
+                        assert.equal(game, 'claw');
+                        draws++;
+                        await pending;
+                        if (!confirmed) throw new Error('บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
+                        saved = rules.award(saved, prize.id, 'confirmed-claw', new Date().toISOString());
+                        return { value: saved, prize };
+                    }
+                };
+            } });
+            f.go('page-claw');
+            const initialCount = f.$('capsule-pile').childElementCount;
+            f.click('claw-right');
+            assert.equal(f.$('claw-status').textContent, 'พร้อมคีบ');
+            f.click('claw-drop');
+            await f.advance(4500);
+            const dialog = f.$('claw-result-dialog');
+            const result = f.$('claw-result-prize');
+            assert.equal(dialog.open, true);
+            assert.ok(dialog.classList.contains('is-waiting'));
+            assert.equal(f.$('claw-carriage').matches('.is-dropping, .is-delivering, .has-capsule'), false);
+            assert.equal(result.hidden, true);
+            assert.equal(result.textContent, '');
+            assert.equal(f.$('claw-drop').disabled, true);
+            f.click('claw-drop');
+            assert.equal(draws, 1);
+            assert.equal(saved.logs.length, 0);
+            finish();
+            await f.advance(2000);
+            assert.equal(dialog.classList.contains('is-waiting'), false);
+            assert.equal(dialog.open, confirmed);
+            assert.equal(saved.logs.length, confirmed ? 1 : 0);
+            if (confirmed) {
+                assert.ok(dialog.classList.contains('is-revealed'));
+                assert.equal(result.textContent, prize.label);
+            } else {
+                assert.ok(result.hidden);
+                assert.equal(f.$('capsule-pile').childElementCount, initialCount);
+                assert.equal(f.$('claw-drop').disabled, false);
+            }
+        });
+    }
+});
+
 test('stock games explain when secure browser locks are unavailable', t => {
     const f = fixture(t, { noLocks: true });
     f.go('page-wheel');
