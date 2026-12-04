@@ -15,6 +15,7 @@
             games: ['THE HAUNTED WHEEL', 'GHOSTLY PAIRS', 'THE POTION ARCADE', 'A LITTLE WITCH QUIZ'],
             quote: ['A little coffee.', 'A little magic.'], caption: 'จิบความอร่อย แล้วปล่อยให้ความสนุกเสกช่วงเวลาดี ๆ',
             wheelTitle: 'หมุนวงล้อ คืนปล่อยผี', wheelSubtitle: 'ให้ฟักทองเสกโชค แล้วลุ้นของขวัญจากคาเฟ่ไปด้วยกัน', clawSign: 'CAPSULE CLAW',
+            wheelWaiting: 'ฟักทองกำลังเสกโชคให้คุณ…',
             description: 'แสงจันทร์ ฟักทอง และคาเฟ่ลึกลับในคืนสีม่วง'
         },
         valentine: {
@@ -29,6 +30,7 @@
             games: ['THE WHEEL OF LOVE', 'A PERFECT LITTLE MATCH', 'CUPID’S GIFT BOUTIQUE', 'HOW WELL DO YOU KNOW MY HEART?'],
             quote: ['Every little moment.', 'A little more love.'], caption: 'ปล่อยให้กามเทพพาหัวใจมาเจอกับความสุขเล็ก ๆ ในวันนี้',
             wheelTitle: 'หมุนวงล้อ ให้หัวใจเลือกของขวัญ', wheelSubtitle: 'กามเทพพร้อมแล้ว ให้หัวใจลอยมา พร้อมเซอร์ไพรส์แสนหวาน', clawSign: 'CUPID’S GIFT BOUTIQUE',
+            wheelWaiting: 'รอให้ความรักถือกำเนิด…',
             description: 'สวนกุหลาบใต้แสงดาว กามเทพบินได้ และจดหมายรักที่มีชีวิต'
         },
         songkran: {
@@ -43,6 +45,7 @@
             games: ['THE SONGKRAN SPLASH WHEEL', 'FIND YOUR FLOWER PAIRS', 'THE SPLASH & GRAB ARCADE', 'THE SUMMER FESTIVAL QUIZ'],
             quote: ['A fresh beginning.', 'A splash of joy.'], caption: 'ให้สายน้ำพาความสดชื่น และช่วงเวลาดี ๆ มาเริ่มต้นด้วยกัน',
             wheelTitle: 'หมุนวงล้อ สาดโชคดีรับสงกรานต์', wheelSubtitle: 'ช้างน้อยชวนเล่นน้ำ ดอกไม้ลอยมา พร้อมของขวัญต้อนรับปีใหม่ไทย', clawSign: 'SPLASH & GRAB',
+            wheelWaiting: 'ช้างน้อยกำลังสาดโชคมาให้คุณ…',
             description: 'ศาลาริมน้ำ ช้างน้อยพ่นน้ำ พวงมาลัยไหว และสายน้ำระยิบระยับ'
         },
         christmas: {
@@ -57,6 +60,7 @@
             games: ['THE CHRISTMAS WHEEL', 'MERRY LITTLE PAIRS', 'SANTA’S GIFT ARCADE', 'THE FIRESIDE QUIZ'],
             quote: ['Where wishes', 'come to play.'], caption: 'ใต้แสงดาว ท่ามกลางหิมะ มีของขวัญชิ้นพิเศษรอคุณอยู่',
             wheelTitle: 'หมุนความมหัศจรรย์ รับของขวัญใต้ต้นสน', wheelSubtitle: 'ค่ำคืนแห่งแสงไฟ เสียงหัวเราะ และของขวัญที่รอให้คุณเปิด', clawSign: 'SANTA’S WORKSHOP',
+            wheelWaiting: 'ซานต้ากำลังมาส่งของขวัญ…',
             description: 'หมู่บ้านหิมะ ต้นสนเรืองแสง และโรงงานของขวัญใต้แสงดาว'
         }
     };
@@ -297,5 +301,8 @@
             if (destination) window.switchPage(destination);
         }
     }
-    window.CafeThemes = Object.freeze({ init });
+    window.CafeThemes = Object.freeze({
+        init,
+        wheelWaitingMessage: () => (themes[document.body.dataset.theme] || themes.halloween).wheelWaiting,
+    });
 })();

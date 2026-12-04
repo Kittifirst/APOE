@@ -381,7 +381,7 @@ async function spinWheel() {
             if (persistentStore.mode === 'sheets') {
                 // Rotate without a target until the server has committed the award.
                 $('spin-label').textContent = 'กำลังหมุน…';
-                $('spin-status').textContent = 'กำลังยืนยันผลกับร้าน…';
+                $('spin-status').textContent = window.CafeThemes?.wheelWaitingMessage?.() || 'กำลังยืนยันผลกับร้าน…';
                 const wheel = $('game-wheel');
                 const initialRotation = rotation;
                 const waitingSince = performance.now();

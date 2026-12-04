@@ -959,7 +959,10 @@ test('cloud wheel waits for the server award and uses updated settings without w
     const f = fixture(t, { setup(w) {
         w.SharedStore = {
             mode: 'sheets',
-            getItem: key => key.includes('.wheel.v2') ? JSON.stringify(saved) : null,
+            getItem(key) {
+                if (key === 'all-jao-games.site.v1') return JSON.stringify({ version: 1, theme: 'christmas' });
+                return key.includes('.wheel.v2') ? JSON.stringify(saved) : null;
+            },
             setItem() { throw new Error('Cloud awards must be committed only by the server draw'); },
             draw: async () => { draws++; await pending; return { value: saved, prize: { id: 'new-menu', label: 'Pumpkin latte', color: '#b84720' } }; }
         };
@@ -968,6 +971,7 @@ test('cloud wheel waits for the server award and uses updated settings without w
     await f.advance(100); f.go('page-guest');
     assert.equal(f.page(), 'page-wheel');
     assert.equal(f.$('result-dialog').open, false);
+    assert.equal(f.$('spin-status').textContent, 'ซานต้ากำลังมาส่งของขวัญ…');
     const updated = rules.create({ equalChance: false, items: [{ id: 'new-menu', label: 'Pumpkin latte', quantity: 1, weight: 1, color: '#b84720' }] });
     saved = rules.award(updated, 'new-menu', 'server-award', new Date().toISOString());
     release(); await f.advance(5000);
