@@ -755,6 +755,42 @@ test('Christmas touch magic is bounded and memory tree lights reflect actual mat
     assert.equal(f.w.document.querySelectorAll('.xmas-magic-burst').length, 0);
 });
 
+test('Christmas memory shows eight themed pairs and preserves stored custom artwork', t => {
+    const memory = require('../games/memory/memory-game.js');
+    const config = memory.createDefault();
+    const siteKey = 'all-jao-games.site.v1';
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem(siteKey, JSON.stringify({ version: 1, theme: 'christmas' }));
+        w.localStorage.setItem(memory.STORAGE_KEY, JSON.stringify(config));
+    } });
+    f.go('page-memory');
+    f.click('memory-start');
+    const board = f.$('memory-board');
+    const cardImage = key => board.querySelector('[data-key="' + key + '"] img').getAttribute('src');
+    const names = ['santa', 'tree', 'snowman', 'reindeer', 'gift', 'stocking', 'candy-cane', 'bell'];
+    assert.equal(board.children.length, 16);
+    names.forEach((name, index) => {
+        const key = 'pair-' + (index + 1);
+        const url = 'assets/christmas-memory/' + name + '.png';
+        assert.equal(cardImage(key + '-a'), url);
+        assert.equal(cardImage(key + '-b'), url);
+    });
+    assert.equal(board.querySelector('[data-key="pair-1-a"] img').alt, 'ซานตาคลอส');
+    assert.equal(f.w.localStorage.getItem(memory.STORAGE_KEY), JSON.stringify(config));
+
+    config.pairs[0].first = config.pairs[1].first;
+    f.w.localStorage.setItem(memory.STORAGE_KEY, JSON.stringify(config));
+    f.click('memory-start');
+    assert.equal(cardImage('pair-1-a'), config.pairs[0].first);
+    assert.equal(cardImage('pair-1-b'), config.pairs[0].second);
+    assert.equal(cardImage('pair-2-a'), 'assets/christmas-memory/tree.png');
+
+    f.w.localStorage.setItem(siteKey, JSON.stringify({ version: 1, theme: 'halloween' }));
+    f.w.dispatchEvent(new f.w.StorageEvent('storage', { key: siteKey }));
+    f.click('memory-start');
+    assert.equal(cardImage('pair-2-a'), config.pairs[1].first);
+});
+
 test('Christmas character parallax moves only decorative layers and is reset on leaving', async t => {
     const f = fixture(t, { setup(w) {
         w.localStorage.setItem('all-jao-games.site.v1', JSON.stringify({ version: 1, theme: 'christmas' }));

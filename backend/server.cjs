@@ -8,7 +8,7 @@ const { CentralStore } = require('./central-store.cjs');
 const publicFiles = require('../scripts/public-files.cjs');
 
 const root = path.resolve(__dirname, '..');
-const contentTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const contentTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const files = new Map([
     ['/', ['index.html', 'text/html; charset=utf-8']],
     ...publicFiles.map(name => ['/' + name, [name, contentTypes[path.extname(name)]]])

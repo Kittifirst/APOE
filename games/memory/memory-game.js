@@ -77,6 +77,30 @@
         return shuffle(cards, random);
     }
 
+    function christmasPairs(pairs) {
+        var artwork = [
+            ['santa', 'ซานตาคลอส'],
+            ['tree', 'ต้นคริสต์มาส'],
+            ['snowman', 'ตุ๊กตาหิมะ'],
+            ['reindeer', 'กวางเรนเดียร์'],
+            ['gift', 'กล่องของขวัญ'],
+            ['stocking', 'ถุงเท้าคริสต์มาส'],
+            ['candy-cane', 'ลูกกวาดไม้เท้า'],
+            ['bell', 'กระดิ่ง']
+        ];
+        var defaults = defaultPairs();
+        return pairs.map(function (pair) {
+            // Swap built-in artwork without replacing either side of a custom pair.
+            var index = defaults.findIndex(function (original) {
+                return original.id === pair.id && original.first === pair.first && original.second === pair.second;
+            });
+            if (index < 0) return pair;
+            var image = 'assets/christmas-memory/' + artwork[index][0] + '.png';
+            var label = pair.label === defaults[index].label ? artwork[index][1] : pair.label;
+            return { id: pair.id, label: label, first: image, second: image };
+        });
+    }
+
     function init() {
         var config = load();
         var cards = [];
@@ -176,7 +200,9 @@
             if (window.SharedStore?.isLoading?.()) { setStatus('กำลังโหลดข้อมูลเกม กรุณารอสักครู่'); return; }
             reportPlay('finish', 'cancelled');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null;
-            config = load(); cards = makeCards(config); opened = []; matched = new Set(); secondsLeft = config.timeLimit; locked = false;
+            config = load();
+            var pairs = document.body.dataset.theme === 'christmas' ? christmasPairs(config.pairs) : config.pairs;
+            cards = makeCards({ pairs: pairs }); opened = []; matched = new Set(); secondsLeft = config.timeLimit; locked = false;
             deadline = Date.now() + config.timeLimit * 1000;
             playRound = { id: window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'memory-' + Date.now() + '-' + Math.random().toString(36).slice(2), started: Date.now(), total: config.pairs.length };
             reportPlay('start', 'started');
