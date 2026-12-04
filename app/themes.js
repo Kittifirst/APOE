@@ -206,9 +206,18 @@
             } catch (error) {
                 available = false;
                 outdated = error.code === 'SITE_BACKEND_OUTDATED';
-                status.textContent = outdated
-                    ? 'ดูตัวอย่างได้ในหน้านี้ การบันทึกทั้งร้านต้องอัปเดต Google Apps Script ของร้านก่อน'
-                    : 'อ่านธีมร้านไม่ได้ กรุณาลองเชื่อมต่อใหม่';
+                if (outdated) {
+                    const configured = window.JAO_CONFIG?.publishedTheme;
+                    if (Object.hasOwn(themes, configured)) {
+                        if (selected === saved) selected = configured;
+                        saved = configured;
+                        apply(isAdmin() ? selected : saved);
+                    }
+                    status.textContent = 'ธีมที่เผยแพร่: ' + themes[saved].name +
+                        ' · การบันทึกทั้งร้านจากหน้านี้ต้องอัปเดต Google Apps Script ก่อน';
+                } else {
+                    status.textContent = 'อ่านธีมร้านไม่ได้ กรุณาลองเชื่อมต่อใหม่';
+                }
             }
             render();
         }
