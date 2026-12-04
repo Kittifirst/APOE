@@ -186,3 +186,11 @@
     #page-wheel, #page-wheel *, #page-wheel *::before, #page-wheel *::after, #result-dialog, #result-dialog::backdrop, #result-dialog *, #result-dialog *::before, #result-dialog *::after { animation: none !important; scroll-behavior: auto; }
     .spell-spark, .wheel-treat-burst { display: none; }
 }
+
+@keyframes wheel-loading {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #page-wheel.active #game-wheel[data-loading] { animation: wheel-loading 2s linear infinite; }
+}

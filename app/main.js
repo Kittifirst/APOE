@@ -334,6 +334,9 @@ function drawWheel(canvas, segments, displayRotation = 0) {
 
 function renderGame() {
     if (spinning) return;
+    const loading = persistentStore.isLoading?.() === true;
+    $('game-wheel').toggleAttribute('data-loading', loading);
+    $('spin-button').setAttribute('aria-busy', String(loading));
     gameSegments = engine.buildSegments(settings, state.issued);
     rotation = gameSegments.length ? engine.rotationForSegment(0, 0, gameSegments.length, 0) : 0;
     $('game-wheel').style.transform = 'rotate(' + rotation + 'deg)';
@@ -341,10 +344,10 @@ function renderGame() {
     $('game-wheel').setAttribute('aria-label', gameSegments.length
         ? 'วงล้อสุ่มของรางวัล: ' + gameSegments.map(item => item.label).join(', ')
         : 'วงล้อไม่มีรางวัลให้สุ่มแล้ว');
-    const available = !storageBroken && Boolean(serverStorage || navigator.locks) && gameSegments.some(item => item.weight > 0);
-    $('spin-label').textContent = available ? 'กดเพื่อสุ่ม' : 'ยังไม่พร้อม';
+    const available = !loading && !storageBroken && Boolean(serverStorage || navigator.locks) && gameSegments.some(item => item.weight > 0);
+    $('spin-label').textContent = loading ? 'กำลังโหลด…' : available ? 'กดเพื่อสุ่ม' : 'ยังไม่พร้อม';
     $('spin-button').disabled = !available;
-    $('spin-status').textContent = storageBroken ? 'ไม่สามารถอ่านข้อมูลเกมได้ กรุณาติดต่อผู้ดูแล'
+    $('spin-status').textContent = loading ? 'กำลังอ่านสต็อกของรางวัลจากร้าน…' : storageBroken ? 'ไม่สามารถอ่านข้อมูลเกมได้ กรุณาติดต่อผู้ดูแล'
         : !serverStorage && !navigator.locks ? 'การสุ่มต้องเปิดผ่าน localhost หรือ HTTPS บน Chrome/Edge'
         : available ? 'พร้อมลุ้นแล้วหรือยัง?' : 'รอบนี้ไม่มีรางวัลให้สุ่มแล้ว กรุณาติดต่อผู้ดูแล';
 }
@@ -654,7 +657,7 @@ function applyPendingSettings() {
         storageBroken = false;
     } catch (_) {
         storageBroken = true;
-        showToast('อ่านสต็อกและประวัติไม่ได้ กรุณาตรวจสอบข้อมูลที่บันทึกไว้');
+        if (!persistentStore.isLoading?.()) showToast('อ่านสต็อกและประวัติไม่ได้ กรุณาตรวจสอบข้อมูลที่บันทึกไว้');
     }
 }
 
@@ -840,6 +843,7 @@ function refreshWheelFromStore() {
         renderLogs();
     }
 }
+if (persistentStore.isLoading?.()) persistentStore.ready.then(refreshWheelFromStore, refreshWheelFromStore);
 window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY || event.key === LEGACY_KEY || event.key === null) refreshWheelFromStore();
 });

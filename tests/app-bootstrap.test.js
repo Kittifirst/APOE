@@ -81,8 +81,10 @@ test('guest navigation and the published theme are ready while the shop snapshot
     w.document.querySelector('#page-guest [data-page="page-wheel"]').click();
     assert.equal(w.document.querySelector('.page.active').id, 'page-wheel');
     assert.equal(w.document.getElementById('spin-button').disabled, true);
+    assert.equal(w.document.getElementById('game-wheel').hasAttribute('data-loading'), true);
     respond({ ok: true, json: async () => ({ ok: true, states: {} }) });
     await w.SharedStore.ready;
+    assert.equal(w.document.getElementById('game-wheel').hasAttribute('data-loading'), false);
     assert.equal(w.SharedStore.isLoading(), false);
     assert.equal(w.document.body.dataset.theme, 'christmas');
     assert.deepEqual(errors, []);
