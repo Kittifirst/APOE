@@ -558,3 +558,4 @@ h2 { font-size: 17px; font-weight: 700; }
     .claw-status-wrap { grid-column: 1 / 4; grid-row: 1; }
     .claw-drop { grid-column: 2; width: 75px; justify-self: center; }
 }
+.credentials-form[hidden] { display: none; }
