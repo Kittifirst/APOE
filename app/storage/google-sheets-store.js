@@ -14,6 +14,7 @@
     const pending = new Set();
     let token = '';
     let polling = false;
+    let siteMissing = false;
     const PLAY_QUEUE_PREFIX = 'jao.pending-play.v1:';
     function playKey(item) { return PLAY_QUEUE_PREFIX + item.game + ':' + item.play.id + ':' + item.play.stage; }
     function readPlayQueue() {
@@ -66,7 +67,10 @@
     }
     async function refreshAll() {
         const result = await request('snapshot');
+        const wasMissing = siteMissing;
+        siteMissing = !Object.hasOwn(result.states, 'site');
         Object.entries(result.states).forEach(([game, item]) => { if (!pending.has(game)) { cache.set(game, item); changed(game); } });
+        if (siteMissing && !wasMissing) { cache.delete('site'); changed('site'); }
     }
     async function mutate(game, action, payload) {
         if (pending.has(game)) throw new Error('กำลังบันทึกข้อมูล กรุณารอสักครู่');
@@ -108,6 +112,11 @@
         getItem(key) {
             const game = games[key];
             if (!game) return localStorage.getItem(key);
+            if (game === 'site' && siteMissing) {
+                const error = new Error('Google Apps Script รุ่นที่เผยแพร่อยู่ยังไม่รองรับธีมร้าน');
+                error.code = 'SITE_BACKEND_OUTDATED';
+                throw error;
+            }
             if (!cache.has(game)) throw new Error('ยังอ่านข้อมูลร้านไม่ได้ กรุณากดสถานะการเชื่อมต่อเพื่อลองใหม่');
             return JSON.stringify(cache.get(game).value);
         },
@@ -152,7 +161,8 @@
         try {
             const latest = await request('versions');
             for (const game of Object.values(games)) {
-                if (pending.has(game) || cache.get(game)?.version === latest.versions[game]) continue;
+                if (pending.has(game) || !Object.hasOwn(latest.versions, game) ||
+                    cache.get(game)?.version === latest.versions[game]) continue;
                 const result = await request('get', { game });
                 if (!pending.has(game)) { cache.set(game, result); changed(game); }
             }

@@ -151,7 +151,7 @@
         const ornaments = decoration('christmas-only christmas-ornaments');
         for (let index = 0; index < 4; index++) ornaments.append(document.createElement('i'));
         document.querySelector('.wheel-stage').append(ornaments);
-        let saved = 'halloween', selected = saved, busy = false, available = false;
+        let saved = 'halloween', selected = saved, busy = false, available = false, outdated = false;
         const panel = document.createElement('section');
         panel.className = 'panel theme-panel';
         panel.setAttribute('aria-labelledby', 'theme-title');
@@ -183,7 +183,7 @@
         });
         const button = panel.querySelector('#save-theme'), status = panel.querySelector('#theme-status');
         function render() {
-            panel.querySelectorAll('input').forEach(input => { input.checked = input.value === selected; input.disabled = busy || !available || !isAdmin(); });
+            panel.querySelectorAll('input').forEach(input => { input.checked = input.value === selected; input.disabled = busy || (!available && !outdated) || !isAdmin(); });
             panel.querySelectorAll('.theme-option').forEach(option => {
                 option.classList.toggle('is-selected', option.dataset.preset === selected);
                 option.querySelector('.theme-current').hidden = option.dataset.preset !== saved;
@@ -200,17 +200,27 @@
                 saved = value.theme;
                 if (!wasDirty) selected = saved;
                 available = true;
+                outdated = false;
                 apply(saved);
                 status.textContent = selected !== saved ? 'เลือกแล้ว · กดใช้ธีมเพื่อบันทึก' : previewTheme ? 'กำลังทดลองธีม ' + themes[saved].name + ' ในเครื่องนี้' : 'ธีมปัจจุบัน: ' + themes[saved].name;
-            } catch (_) {
+            } catch (error) {
                 available = false;
-                status.textContent = 'อ่านธีมร้านไม่ได้ กรุณาลองเชื่อมต่อใหม่';
+                outdated = error.code === 'SITE_BACKEND_OUTDATED';
+                status.textContent = outdated
+                    ? 'ดูตัวอย่างได้ในหน้านี้ การบันทึกทั้งร้านต้องอัปเดต Google Apps Script ของร้านก่อน'
+                    : 'อ่านธีมร้านไม่ได้ กรุณาลองเชื่อมต่อใหม่';
             }
             render();
         }
         panel.addEventListener('change', event => {
             if (event.target.name !== 'cafe-theme' || !isAdmin() || busy) return;
             selected = event.target.value;
+            if (outdated) {
+                apply(selected);
+                status.textContent = 'ตัวอย่างธีม ' + themes[selected].name + ' · ยังไม่ได้ซิงก์กับร้าน';
+                render();
+                return;
+            }
             status.textContent = selected === saved ? 'ธีมปัจจุบัน: ' + themes[saved].name : 'เลือกแล้ว · กดใช้ธีมเพื่อบันทึก';
             render();
         });
@@ -243,7 +253,7 @@
         });
         window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) read(); });
         document.addEventListener('jao:storechange', event => { if (event.detail.game === 'site') read(); });
-        document.addEventListener('jao:pagechange', () => { if (isAdmin()) read(); else { selected = saved; render(); } });
+        document.addEventListener('jao:pagechange', () => { if (isAdmin()) read(); else { if (outdated) apply(saved); selected = saved; render(); } });
         window.ChristmasEffects?.init();
         window.FestivalEffects?.init();
         window.StoreBranding?.init({ store, isAdmin, showToast });
