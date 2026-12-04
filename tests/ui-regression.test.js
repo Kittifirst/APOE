@@ -782,13 +782,44 @@ test('Christmas memory shows eight themed pairs and preserves stored custom artw
     f.w.localStorage.setItem(memory.STORAGE_KEY, JSON.stringify(config));
     f.click('memory-start');
     assert.equal(cardImage('pair-1-a'), config.pairs[0].first);
-    assert.equal(cardImage('pair-1-b'), config.pairs[0].second);
+    assert.equal(cardImage('pair-1-b'), 'assets/christmas-memory/santa.png');
     assert.equal(cardImage('pair-2-a'), 'assets/christmas-memory/tree.png');
 
     f.w.localStorage.setItem(siteKey, JSON.stringify({ version: 1, theme: 'halloween' }));
     f.w.dispatchEvent(new f.w.StorageEvent('storage', { key: siteKey }));
     f.click('memory-start');
     assert.equal(cardImage('pair-2-a'), config.pairs[1].first);
+});
+
+test('memory admin previews the live theme without saving themed asset paths', async t => {
+    const memory = require('../games/memory/memory-game.js');
+    const original = memory.createDefault();
+    const siteKey = 'all-jao-games.site.v1';
+    const f = fixture(t, { setup(w) {
+        w.localStorage.setItem(siteKey, JSON.stringify({ version: 1, theme: 'christmas' }));
+        w.localStorage.setItem(memory.STORAGE_KEY, JSON.stringify(original));
+    } });
+    f.login();
+    f.go('page-memory-admin');
+    const editor = f.$('memory-pair-editor');
+    const titles = ['ซานตาคลอส', 'ต้นคริสต์มาส', 'ตุ๊กตาหิมะ', 'กวางเรนเดียร์', 'กล่องของขวัญ', 'ถุงเท้าคริสต์มาส', 'ลูกกวาดไม้เท้า', 'กระดิ่ง'];
+    const thumbnails = [...editor.querySelectorAll('img')];
+    assert.equal(thumbnails.length, 16);
+    assert.equal(new Set(thumbnails.map(img => img.getAttribute('src'))).size, 8);
+    assert.deepEqual([...editor.querySelectorAll('[data-memory-label]')].map(input => input.value), titles);
+    assert.equal(thumbnails[0].getAttribute('src'), 'assets/christmas-memory/santa.png');
+
+    const timeLimit = f.$('memory-time-limit');
+    timeLimit.value = '120';
+    timeLimit.dispatchEvent(new f.w.Event('input', { bubbles: true }));
+    f.click('memory-save');
+    await f.advance(1);
+    assert.deepEqual(JSON.parse(f.w.localStorage.getItem(memory.STORAGE_KEY)), { ...original, timeLimit: 120 });
+
+    f.w.localStorage.setItem(siteKey, JSON.stringify({ version: 1, theme: 'halloween' }));
+    f.w.dispatchEvent(new f.w.StorageEvent('storage', { key: siteKey }));
+    assert.equal(editor.querySelector('[data-memory-label="0"]').value, original.pairs[0].label);
+    assert.equal(editor.querySelector('img').getAttribute('src'), original.pairs[0].first);
 });
 
 test('Christmas character parallax moves only decorative layers and is reset on leaving', async t => {

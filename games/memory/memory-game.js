@@ -90,15 +90,20 @@
         ];
         var defaults = defaultPairs();
         return pairs.map(function (pair) {
-            // Swap built-in artwork without replacing either side of a custom pair.
-            var index = defaults.findIndex(function (original) {
-                return original.id === pair.id && original.first === pair.first && original.second === pair.second;
-            });
+            var index = defaults.findIndex(function (original) { return original.id === pair.id; });
             if (index < 0) return pair;
+            var original = defaults[index];
+            var defaultFirst = pair.first === original.first;
+            var defaultSecond = pair.second === original.second;
+            if (!defaultFirst && !defaultSecond) return pair;
             var image = 'assets/christmas-memory/' + artwork[index][0] + '.png';
-            var label = pair.label === defaults[index].label ? artwork[index][1] : pair.label;
-            return { id: pair.id, label: label, first: image, second: image };
+            var label = pair.label === original.label ? artwork[index][1] : pair.label;
+            return { id: pair.id, label: label, first: defaultFirst ? image : pair.first, second: defaultSecond ? image : pair.second };
         });
+    }
+
+    function themedPairs(pairs) {
+        return document.body.dataset.theme === 'christmas' ? christmasPairs(pairs) : pairs;
     }
 
     function init() {
@@ -201,8 +206,7 @@
             reportPlay('finish', 'cancelled');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null;
             config = load();
-            var pairs = document.body.dataset.theme === 'christmas' ? christmasPairs(config.pairs) : config.pairs;
-            cards = makeCards({ pairs: pairs }); opened = []; matched = new Set(); secondsLeft = config.timeLimit; locked = false;
+            cards = makeCards({ pairs: themedPairs(config.pairs) }); opened = []; matched = new Set(); secondsLeft = config.timeLimit; locked = false;
             deadline = Date.now() + config.timeLimit * 1000;
             playRound = { id: window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'memory-' + Date.now() + '-' + Math.random().toString(36).slice(2), started: Date.now(), total: config.pairs.length };
             reportPlay('start', 'started');
@@ -241,7 +245,8 @@
             element('memory-slot-count').value = adminDraft.pairs.length * 2;
             element('memory-admin-summary').textContent = adminDraft.pairs.length + ' คู่ · ' + (adminDraft.pairs.length * 2) + ' ช่อง';
             var editor = element('memory-pair-editor'); editor.replaceChildren();
-            adminDraft.pairs.forEach(function (pair, index) {
+            // Show the same artwork as play while keeping the saved deck theme-independent.
+            themedPairs(adminDraft.pairs).forEach(function (pair, index) {
                 var item = document.createElement('div'); item.className = 'memory-pair-row';
                 var heading = document.createElement('strong'); heading.textContent = 'คู่ที่ ' + (index + 1);
                 var label = document.createElement('input'); label.className = 'editor-input'; label.type = 'text'; label.maxLength = 40; label.value = pair.label; label.placeholder = 'ชื่อคู่'; label.dataset.memoryLabel = index;
@@ -319,7 +324,8 @@
                 if (dialog.open || !crop) return;
                 var inputKey = crop.inputKey;
                 releaseCrop();
-                if (!adminDirty) { adminDraft = null; renderAdmin(); }
+                if (!adminDirty) adminDraft = null;
+                renderAdmin();
                 var input = element('memory-pair-editor').querySelector('[data-memory-image="' + inputKey + '"]');
                 if (input) input.focus({ preventScroll: true });
             });
@@ -426,6 +432,9 @@
             config = load();
             if (element('page-memory').classList.contains('active')) element('memory-total').textContent = config.pairs.length;
             if (element('page-memory-admin').classList.contains('active') && !adminDirty && !crop) { adminDraft = null; renderAdmin(); }
+        });
+        document.addEventListener('jao:themechange', function () {
+            if (element('page-memory-admin').classList.contains('active') && !crop) renderAdmin();
         });
         window.addEventListener('pagehide', cancel);
         return { render: function () { config = load(); element('memory-total').textContent = config.pairs.length; }, renderAdmin: renderAdmin, showAdmin: function () { config = load(); if (!adminDirty) adminDraft = null; element('memory-admin-panel').hidden = false; renderAdmin(); }, start: startGame, cancel: cancel };
