@@ -294,30 +294,34 @@ body { font-size: 16px; }
   .result-dialog .dialog-content .button { min-height: 78px; font-size: 24px; }
 }
 
-@media (orientation: portrait) and (min-width: 701px) and (min-height: 1200px) {
+/* The embedded page may have a much smaller viewport than the detected display. */
+@media (orientation: portrait) {
   #page-login[data-portrait-4k] {
     position: relative;
     isolation: isolate;
+    flex-direction: column;
     background: var(--night);
-    padding-bottom: clamp(44px, 5svh, 140px);
+    padding-bottom: clamp(20px, 5svh, 140px);
   }
   #page-login[data-portrait-4k] .hero-visual-panel {
     position: static;
     isolation: auto;
     flex: none;
+    width: 100%;
     height: auto;
     min-height: 0;
-    padding: clamp(28px, 3.4vw, 72px) 5vw 0;
+    padding: clamp(14px, 3.4vw, 72px) 5vw 0;
     overflow: visible;
     background: none;
   }
   #page-login[data-portrait-4k] .hero-landscape { z-index: -1; overflow: hidden; }
   #page-login[data-portrait-4k] .hero-quote {
     max-width: 84vw;
-    margin: clamp(58px, 8svh, 300px) auto 0;
-    font-size: clamp(34px, 3.4vw, 70px);
+    margin: clamp(22px, 8svh, 300px) auto 0;
+    font-size: clamp(26px, 3.4vw, 70px);
     text-align: center;
   }
+  #page-login[data-portrait-4k] .hero-quote .season-label { margin-bottom: clamp(8px, 1.4vw, 20px); }
   #page-login[data-portrait-4k] .hero-quote-caption { max-width: 50ch; margin-inline: auto; }
   #page-login[data-portrait-4k] .christmas-hero-art { inset: auto 4% 4svh; width: 92%; height: 53svh; }
   #page-login[data-portrait-4k] .festival-live-welcome { inset: auto 0 4svh; height: 52svh; }
@@ -328,33 +332,33 @@ body { font-size: 16px; }
     z-index: 2;
     flex: none;
     align-self: center;
-    width: min(82vw, 1640px);
-    margin-top: clamp(18px, 1.5svh, 52px);
-    padding: clamp(30px, 4vw, 82px) clamp(26px, 5.2vw, 110px);
+    width: min(92vw, clamp(520px, 82vw, 1640px));
+    margin-top: clamp(12px, 1.5svh, 52px);
+    padding: clamp(14px, 4vw, 82px) clamp(16px, 5.2vw, 110px);
     border: 1px solid var(--line);
     border-radius: clamp(24px, 2.7vw, 56px);
     box-shadow: 0 24px 70px #0004;
   }
-  #page-login[data-portrait-4k] .content-container { max-width: none; gap: clamp(22px, 2.1vw, 44px); }
+  #page-login[data-portrait-4k] .content-container { max-width: none; gap: clamp(12px, 2.1vw, 44px); }
   #page-login[data-portrait-4k] .header-text {
     width: 100%;
     align-items: center;
-    gap: clamp(12px, 1.2vw, 25px);
+    gap: clamp(6px, 1.2vw, 25px);
     text-align: center;
   }
-  #page-login[data-portrait-4k] .season-pill { align-self: center; font-size: clamp(10px, 1vw, 20px); }
-  #page-login[data-portrait-4k] .welcome-heading { margin-top: 0; font-size: clamp(42px, 4.4vw, 90px); }
-  #page-login[data-portrait-4k] .welcome-subheading { max-width: 56ch; margin-top: 0; font-size: clamp(16px, 1.55vw, 31px); text-wrap: balance; }
-  #page-login[data-portrait-4k] .actions-group { gap: clamp(14px, 1.4vw, 30px); }
+  #page-login[data-portrait-4k] .season-pill { align-self: center; font-size: clamp(8px, 1vw, 20px); }
+  #page-login[data-portrait-4k] .welcome-heading { margin-top: 0; font-size: clamp(28px, 4.4vw, 90px); }
+  #page-login[data-portrait-4k] .welcome-subheading { max-width: 56ch; margin-top: 0; font-size: clamp(12px, 1.55vw, 31px); text-wrap: balance; }
+  #page-login[data-portrait-4k] .actions-group { gap: clamp(8px, 1.4vw, 30px); }
   #page-login[data-portrait-4k] .continue-guest-button {
     height: auto;
-    min-height: clamp(80px, 7.5vw, 155px);
-    font-size: clamp(22px, 2.25vw, 46px);
+    min-height: clamp(56px, max(7.5vw, min(80px, 6svh)), 155px);
+    font-size: clamp(16px, 2.25vw, 46px);
   }
   #page-login[data-portrait-4k] .primary-login-button {
     height: auto;
-    min-height: clamp(62px, 5.5vw, 118px);
-    font-size: clamp(17px, 1.55vw, 32px);
+    min-height: clamp(54px, max(5.5vw, min(62px, 5svh)), 118px);
+    font-size: clamp(14px, 1.55vw, 32px);
   }
 }
 
