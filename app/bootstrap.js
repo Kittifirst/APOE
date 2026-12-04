@@ -1,5 +1,17 @@
 (() => {
     'use strict';
+    const portraitPages = document.querySelectorAll('#page-login, #page-wheel');
+    function updateDisplayLayout() {
+        const { width, height } = window.screen;
+        const pixelRatio = window.devicePixelRatio;
+        // Screen dimensions are rounded CSS pixels on scaled displays.
+        const portrait4k = Math.abs(width - 2160 / pixelRatio) <= 1 &&
+            Math.abs(height - 3840 / pixelRatio) <= 1;
+        portraitPages.forEach(page => page.toggleAttribute('data-portrait-4k', portrait4k));
+    }
+    window.addEventListener('resize', updateDisplayLayout);
+    updateDisplayLayout();
+
     // The shop-admin fields stay hidden until the button is pressed. Handled here, not in main.js:
     // The button also works while the app script is still loading.
     const login = document.getElementById('login-form');
