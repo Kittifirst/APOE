@@ -194,3 +194,49 @@
 @media (prefers-reduced-motion: no-preference) {
     #page-wheel.active #game-wheel[data-loading] { animation: wheel-loading 2s linear infinite; }
 }
+
+/* The portrait 4K display has room for a larger, vertically centered wheel. */
+@media (orientation: portrait) and (min-width: 701px) and (min-height: 1200px) {
+    #page-wheel.active[data-portrait-4k] .app-header { min-height: 104px; padding-block: 24px; }
+    #page-wheel.active[data-portrait-4k] .page-content { padding-block: 28px 52px; }
+    #page-wheel.active[data-portrait-4k] .play-tabs { margin-block: 0 22px; }
+    #page-wheel.active[data-portrait-4k] :is(.title-row, .play-layout) {
+        align-self: center;
+        width: 92vw;
+    }
+    #page-wheel.active[data-portrait-4k] .title-row {
+        margin-block: auto clamp(20px, 1.7vw, 36px);
+    }
+    #page-wheel.active[data-portrait-4k] .title-row .page-title { font-size: clamp(34px, 3vw, 64px); }
+    #page-wheel.active[data-portrait-4k] .title-row .eyebrow { font-size: clamp(13px, 1.2vw, 26px); }
+    #page-wheel.active[data-portrait-4k] .page-subtitle { margin-top: 5px; font-size: clamp(15px, 1.35vw, 29px); }
+    #page-wheel.active[data-portrait-4k] .play-layout {
+        flex: none;
+        margin-inline: 0;
+        margin-block-end: auto;
+    }
+    #page-wheel.active[data-portrait-4k] .wheel-stage {
+        padding: clamp(26px, 2.8vw, 60px) clamp(28px, 4vw, 86px);
+    }
+    #page-wheel.active[data-portrait-4k] .wheel-ritual {
+        width: min(100%, 62vw, 44svh);
+        margin-block: clamp(48px, 3.7vw, 80px) clamp(40px, 3vw, 64px);
+    }
+    #page-wheel.active[data-portrait-4k] .wheel-ritual > .wheel-frame { --rim: clamp(14px, 1.05vw, 23px); }
+    #page-wheel.active[data-portrait-4k] .wheel-spell-badge {
+        width: min(100%, clamp(380px, 38vw, 820px));
+        text-align: center;
+        font-size: clamp(14px, 1.2vw, 26px);
+        padding: clamp(10px, 1vw, 22px) clamp(18px, 2vw, 42px);
+    }
+    #page-wheel.active[data-portrait-4k] .wheel-hub { border-width: 4px; }
+    #page-wheel.active[data-portrait-4k] .wheel-hub .pumpkin-mark { width: clamp(46px, 6vw, 130px); }
+    #page-wheel.active[data-portrait-4k] .wheel-hub small { font-size: clamp(12px, 1.25vw, 27px); }
+    #page-wheel[data-portrait-4k] .wheel-controls { border: 1px solid transparent; }
+    #page-wheel.active[data-portrait-4k] .wheel-controls { padding: clamp(10px, 1.1vw, 24px); }
+    #page-wheel.active[data-portrait-4k] .spin-status { font-size: clamp(21px, 2vw, 43px); min-height: 1.6em; }
+    #page-wheel.active[data-portrait-4k] .wheel-controls .micro-copy {
+        margin-top: 5px;
+        font-size: clamp(13px, 1.2vw, 26px);
+    }
+}

@@ -1,6 +1,19 @@
 (() => {
     'use strict';
-    const stage = document.querySelector('#page-wheel .wheel-stage');
+    const page = document.getElementById('page-wheel');
+    const stage = page.querySelector('.wheel-stage');
+
+    function updateDisplayLayout() {
+        const { width, height } = window.screen;
+        const pixelRatio = window.devicePixelRatio;
+        // Screen dimensions are rounded CSS pixels on scaled displays.
+        page.toggleAttribute('data-portrait-4k',
+            Math.abs(width - 2160 / pixelRatio) <= 1 &&
+            Math.abs(height - 3840 / pixelRatio) <= 1);
+    }
+    window.addEventListener('resize', updateDisplayLayout);
+    updateDisplayLayout();
+
     const ritual = stage.querySelector('.wheel-ritual');
     const trigger = document.getElementById('spin-button');
     const label = document.getElementById('spin-label');
