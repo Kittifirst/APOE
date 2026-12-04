@@ -105,6 +105,7 @@
         document.querySelectorAll('.pumpkin-mark use, .wheel-prize-orb use, .season-banner-icon use, .festival-emblem use').forEach(use => use.setAttribute('href', '#' + theme.mark));
         ['wheel', 'memory', 'claw', 'quiz'].forEach((game, index) => text('#page-' + game + ' .season-game-label', theme.games[index]));
         document.body.dataset.themeReady = '';
+        document.body.style.removeProperty('visibility');
         document.dispatchEvent(new CustomEvent('jao:themechange', { detail: { theme: id, copy: {
             welcomeTitle: theme.welcome.join('\n'), welcomeDescription: theme.intro, heroQuote: theme.quote.join('\n'),
             lobbyTitle: theme.title, lobbyNote: theme.note, wheelTitle: theme.wheelTitle, wheelDescription: theme.wheelSubtitle,
