@@ -72,7 +72,7 @@ test('actual localhost config starts an isolated demo and permits saving a theme
     const $ = id => w.document.getElementById(id);
     assert.equal(w.SharedStore.mode, 'demo');
     assert.equal(w.JAO_CONFIG.googleSheetsUrl, '');
-    $('username').value = 'admin'; $('password').value = '1234';
+    $('admin-fields').hidden = false; $('username').value = 'admin'; $('password').value = '1234';
     $('login-form').dispatchEvent(new w.Event('submit', { cancelable: true }));
     assert.equal(w.document.querySelector('.page.active').id, 'page-admin');
     const christmas = w.document.querySelector('[name="cafe-theme"][value="christmas"]');

@@ -1,5 +1,16 @@
 (() => {
     'use strict';
+    // The shop-admin fields stay hidden until the button is pressed. Handled here, not in main.js:
+    // main.js arrives only after the shop data, and a slow network made the press do nothing.
+    const login = document.getElementById('login-form');
+    const fields = document.getElementById('admin-fields');
+    if (login && fields) login.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!fields.hidden) return;
+        event.stopImmediatePropagation();
+        fields.hidden = false;
+        document.getElementById('username').focus();
+    });
     const status = document.getElementById('connection-status');
     function update(detail) {
         status.dataset.state = detail.state;

@@ -222,13 +222,6 @@ function initializeNavigation() {
 
 async function handleLogin(event) {
     if (event) event.preventDefault();
-    // The shop-admin fields stay hidden until the button is pressed once (they pulled guests' eyes).
-    const fields = $('admin-fields');
-    if (fields && fields.hidden && !$('username').value && !$('password').value) {
-        fields.hidden = false;
-        $('username').focus();
-        return;
-    }
     let authenticated = false;
     const button = $('login-form').querySelector('[type="submit"]');
     button.disabled = true;
