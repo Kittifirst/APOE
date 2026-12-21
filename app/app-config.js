@@ -8,6 +8,12 @@
     window.JAO_CONFIG = Object.freeze({
         googleSheetsUrl: localPreview ? '' : 'https://script.google.com/macros/s/AKfycbwhQsf0NCN_RtWtixReBRs8q9X7hofvzfJ1ERjv0wI5o4do_aXLtUM66nBrd0kmzmCRsA/exec',
         publishedTheme: 'christmas',
-        pollIntervalMs: 30000
+        pollIntervalMs: 30000,
+        faceLink: Object.freeze({
+            mode: 'auto',
+            hubUrl: 'http://127.0.0.1:8642/api/faces/present',
+            directUrl: 'http://127.0.0.1:8769/present',
+            saveToSheetDefault: false
+        })
     });
 })();

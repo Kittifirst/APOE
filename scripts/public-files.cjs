@@ -24,6 +24,7 @@ module.exports = Object.freeze([
     'assets/songkran-riverside.svg',
     'styles/mobile.css',
     'app/app-config.js',
+    'app/face-link.js',
     'app/bootstrap.js',
     'app/main.js',
     'app/themes.js',

@@ -145,3 +145,18 @@ npm run build
 การทดสอบอัตโนมัติใช้เซิร์ฟเวอร์และ Google Sheets จำลอง ครอบคลุมสต็อก ข้อมูลชนกัน การเขียนขาดตอน การยืนยันผู้ดูแล และเครือข่ายล้มเหลว ต้องตรวจการเชื่อมต่อ Web App จริงหลังมีบัญชีและ URL
 
 เอกสารอ้างอิง: [Apps Script Web Apps](https://developers.google.com/apps-script/guides/web), [Content Service](https://developers.google.com/apps-script/guides/content), [LockService](https://developers.google.com/apps-script/reference/lock/lock-service), [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+## เชื่อมต่อระบบรู้จำใบหน้าและ MICE (Face Link · 2 โหมด)
+
+เกมทั้ง 4 เกม (`wheel`, `memory`, `claw`, `quiz`) รองรับการดึงชื่อผู้เล่นที่ลงทะเบียนและยินยอม (PDPA) จาก `Face_Regonize` ผ่าน `app/face-link.js` โดยตั้งค่าเริ่มต้นใน `app/app-config.js` (`JAO_CONFIG.faceLink`):
+
+| โหมด | Endpoint | เหมาะกับเมื่อไร |
+| --- | --- | --- |
+| **Auto (ค่าเริ่มต้น)** | ลอง Hub ก่อน แล้วสลับไป Direct อัตโนมัติ | ใช้ได้ทั้งตอนเปิด MICE Hub และตอนปิด Hub |
+| **Hub (`:8642`)** | `http://127.0.0.1:8642/api/faces/present` | ใช้งานร่วมกับระบบ MICE Hub เต็มรูปแบบ |
+| **Direct (`:8769`)** | `http://127.0.0.1:8769/present` | รันเฉพาะ `apps/faces` แยกเดี่ยวโดยไม่เปิด Hub |
+
+- **ความเป็นส่วนตัว (Consent-Aware):** ดึงเฉพาะชื่อเล่น/รหัสของผู้ที่ยินยอมเท่านั้น ไม่ดึงภาพใบหน้าและไม่แสดงบุคคลแปลกหน้า
+- **สวิตช์บันทึกลง Google Sheet:** มุมขวาล่างมีแถบ **เช็คหน้าผู้เล่น** พร้อมสวิตช์ **บันทึกลง Sheet** (ค่าเริ่มต้นปิด = แสดงชื่อหน้าจออย่างเดียว; เมื่อเปิดจะเติมชื่อผู้เล่นใน Quiz และส่งชื่อร่วมกับเหตุการณ์เกมอัตโนมัติ)
+- **Event สำหรับนักพัฒนา/ต่อยอด:** ทุกครั้งที่เช็คหน้า ระบบจะยิง `CustomEvent('jao:faceplayer', { detail: { ok, player, forSheet, source, error } })` บน `document`
+
