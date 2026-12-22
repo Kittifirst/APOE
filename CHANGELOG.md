@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23 · Claude
+
+- Face check now works inside all four games. The controls sit under each game title instead of floating over other buttons on phones.
+- The quiz name field fills from the recognised face when "บันทึกลง Sheet" is on.
+
 ## 2026-12-04 · Codex
 
 - Allow shop admins to preview a theme when the deployed Google Apps Script is older than the theme API. Show why shop-wide sync is unavailable.
