@@ -52,3 +52,40 @@ test('unknown/stranger faces are ignored for consent-aware least privilege', () 
     assert.equal(FaceLink.parsePresentPayload({ people: [{ who: 'Stranger', known: false }] }), null);
     assert.equal(FaceLink.parsePresentPayload({ people: [] }), null);
 });
+
+test('the bar sits in the open game and the face name reaches the quiz field', async () => {
+    const { JSDOM } = require('jsdom');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const ids = ['page-wheel', 'page-memory', 'page-claw', 'page-quiz'];
+    const dom = new JSDOM(ids.map(id => `<section id="${id}" class="page"><main><div class="title-row"></div></main></section>`).join('') +
+        '<input id="quiz-name" maxlength="50">', { runScripts: 'outside-only', url: 'https://example.test/' });
+    const win = dom.window;
+    win.fetch = async () => ({ ok: true, status: 200, json: async () => ({ people: [{ who: 'Alice', id: 'P010' }] }) });
+    win.eval(fs.readFileSync(path.join(__dirname, '../app/face-link.js'), 'utf8'));
+    const doc = win.document;
+    const tick = () => new Promise(resolve => setTimeout(resolve, 20));
+    await tick();
+    assert.equal(doc.getElementById('apoe-face-bar'), null);
+
+    for (const id of ids) {
+        ids.forEach(other => doc.getElementById(other).classList.toggle('active', other === id));
+        await tick();
+        assert.equal(doc.getElementById('apoe-face-bar').closest('section').id, id);
+    }
+
+    const toggle = doc.getElementById('apoe-face-sheet-toggle');
+    const input = doc.getElementById('quiz-name');
+    doc.getElementById('apoe-face-check-btn').click();
+    await tick();
+    assert.match(doc.getElementById('apoe-face-status').textContent, /Alice/);
+    assert.equal(input.value, '', 'display-only must not put the name into a saved score');
+    toggle.click();
+    assert.equal(input.value, 'Alice');
+    toggle.click();
+    assert.equal(input.value, '');
+    input.value = 'Typed';
+    toggle.click();
+    assert.equal(input.value, 'Typed');
+    win.close();
+});

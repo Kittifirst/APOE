@@ -27,6 +27,8 @@
         saveToSheetDefault: false
     };
 
+    var GAME_PAGES = ['page-wheel', 'page-memory', 'page-claw', 'page-quiz'];
+
     function readConfig(win) {
         var cfg = (win && win.JAO_CONFIG && win.JAO_CONFIG.faceLink) || {};
         return {
@@ -149,12 +151,17 @@
             storage: (function () { try { return window.localStorage; } catch (_) { return null; } })()
         });
 
+        var filledName = '';
+
+        // Fill the quiz name from the face, but never overwrite what a person typed.
         function syncQuizField() {
-            var input = document.getElementById('quiz-player-name');
+            var input = document.getElementById('quiz-name');
+            if (!input) return;
             var p = client.getPlayerForSheet();
-            if (input && p && !input.value.trim()) {
-                input.value = p.name;
-            }
+            var typed = input.value.trim() && input.value !== filledName;
+            if (typed) return;
+            filledName = p ? p.name.slice(0, input.maxLength > 0 ? input.maxLength : 50) : '';
+            input.value = filledName;
         }
 
         function broadcast(result) {
@@ -170,13 +177,16 @@
             syncQuizField();
         }
 
+        var built = false;
+
         function buildBar() {
-            if (document.getElementById('apoe-face-bar')) return;
+            if (built) return;
+            built = true;
             var bar = document.createElement('div');
             bar.id = 'apoe-face-bar';
             bar.setAttribute('role', 'region');
             bar.setAttribute('aria-label', 'Face Recognition Link');
-            bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(20,16,32,0.92);color:#f8fafc;border:1px solid rgba(255,255,255,0.16);font-size:13px;backdrop-filter:blur(6px);max-width:calc(100vw - 24px)';
+            bar.style.cssText = 'display:flex;margin:0 0 16px;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(20,16,32,0.92);color:#f8fafc;border:1px solid rgba(255,255,255,0.16);font-size:13px';
 
             var btn = document.createElement('button');
             btn.type = 'button';
@@ -186,6 +196,7 @@
 
             var status = document.createElement('span');
             status.id = 'apoe-face-status';
+            status.setAttribute('role', 'status');
             status.textContent = 'ยังไม่เช็คใบหน้า';
 
             var modeSel = document.createElement('select');
@@ -235,7 +246,19 @@
             bar.appendChild(status);
             bar.appendChild(modeSel);
             bar.appendChild(lbl);
-            document.body.appendChild(bar);
+            placeBar(bar);
+            var pages = GAME_PAGES.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+            var watcher = new window.MutationObserver(function () { placeBar(bar); });
+            pages.forEach(function (page) { watcher.observe(page, { attributes: true, attributeFilter: ['class'] }); });
+        }
+
+        // The bar sits inside the open game, under its title, so it never covers other buttons.
+        function placeBar(bar) {
+            var page = GAME_PAGES.map(function (id) { return document.getElementById(id); })
+                .filter(function (el) { return el && el.classList.contains('active'); })[0];
+            var title = page && page.querySelector('.title-row');
+            if (!title) { bar.remove(); return; }
+            if (title.nextElementSibling !== bar) title.parentNode.insertBefore(bar, title.nextSibling);
         }
 
         if (document.readyState === 'loading') {

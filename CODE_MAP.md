@@ -7,6 +7,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 ## app/
 
 - `app-config.js` - Public configuration: paste the Apps Script Web App URL ending in /exec here.
+- `face-link.js` - Face check bar in the four games; reads the name from MICE Hub or the faces watcher.
 - `bootstrap.js` - (no header line - add one)
 - `branding.js` - (no header line - add one)
 - `christmas-effects.js` - (no header line - add one)
