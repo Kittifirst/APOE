@@ -13,6 +13,7 @@ permissions:
   pull-requests: write
   checks: read
   issues: read
+  actions: write
 concurrency:
   group: auto-merge-sweep
   cancel-in-progress: false
@@ -60,6 +61,11 @@ jobs:
                   commit_title: `${pr.title} (#${n})`,
                 });
                 core.info(`#${n}: merged`);
+                // A merge made with the workflow token starts no push workflow,
+                // so ask for the Pages deploy here or the live site stays old.
+                try {
+                  await github.rest.actions.createWorkflowDispatch({owner, repo, workflow_id: 'pages.yml', ref: 'main'});
+                } catch (e) { core.warning(`#${n}: deploy not started: ${e.message}`); }
               } catch (e) {
                 core.warning(`#${n}: merge refused: ${e.message}`);
                 continue;
