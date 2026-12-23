@@ -51,6 +51,13 @@
                 return { name: name || id, id: id, known: true };
             }
         }
+        // Nobody registered: use the codename face tracking gave this player, if any.
+        var visitors = (data && Array.isArray(data.visitors)) ? data.visitors : [];
+        for (var j = 0; j < visitors.length; j++) {
+            var v = visitors[j] || {};
+            var code = String(v.codename || '').trim();
+            if (code) return { name: code, id: '', known: false };
+        }
         return null;
     }
 
@@ -103,7 +110,9 @@
             for (var i = 0; i < targets.length; i++) {
                 var t = targets[i];
                 try {
-                    var res = await fetchFn(t.url, { method: 'GET', mode: 'cors', cache: 'no-store' });
+                    // codename=1 also asks who is there by codename (MICE only, on request)
+                    var url = t.url + (t.url.indexOf('?') === -1 ? '?' : '&') + 'codename=1';
+                    var res = await fetchFn(url, { method: 'GET', mode: 'cors', cache: 'no-store' });
                     if (!res.ok) { errMsg = 'HTTP ' + res.status; continue; }
                     var data = await res.json();
                     current = parsePresentPayload(data);

@@ -89,3 +89,19 @@ test('the bar sits in the open game and the face name reaches the quiz field', a
     assert.equal(input.value, 'Typed');
     win.close();
 });
+
+test('an unregistered player is shown by codename and a registered name wins', async () => {
+    const seen = [];
+    const client = FaceLink.createClient({
+        storage: memStorage(),
+        fetch: async url => {
+            seen.push(url);
+            return { ok: true, status: 200, json: async () => ({ people: [], visitors: [{ codename: 'Amber-Otter-001' }] }) };
+        }
+    });
+
+    const res = await client.checkNow();
+    assert.ok(seen[0].endsWith('/api/faces/present?codename=1'));
+    assert.deepEqual(res.player, { name: 'Amber-Otter-001', id: '', known: false });
+    assert.equal(FaceLink.parsePresentPayload({ people: [{ who: 'Alice', id: 'P010' }], visitors: [{ codename: 'X' }] }).name, 'Alice');
+});

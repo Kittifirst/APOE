@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 · Claude
+
+- The face check can show an unregistered player by codename (needs MICE and face tracking switched on). A registered name still comes first, and nobody is blocked from playing.
+
 ## 2026-12-23 · Claude
 
 - Face check now works inside all four games. The controls sit under each game title instead of floating over other buttons on phones.
