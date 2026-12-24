@@ -52,15 +52,15 @@ test('the closest face is chosen already, more can be added, and start and end a
     await settle();
     assert.equal(r.started(), 0);
     const faces = r.dom.window.document.querySelectorAll('.apoe-pick-person');
-    assert.deepEqual([...faces].map(f => f.getAttribute('aria-pressed')), ['false', 'true']);
-    faces[0].click();
+    assert.deepEqual([...faces].map(f => f.getAttribute('aria-pressed')), ['true', 'false']);        // the closest one is listed first
+    faces[1].click();
     r.$('#apoe-pick-go').click();
     assert.equal(r.started(), 1);
     r.picker.end('claw');
     r.picker.end('claw');
     const plays = r.sent.filter(s => s.event);
     assert.deepEqual(plays.map(p => p.event), ['start', 'end']);
-    assert.deepEqual(plays[0].players, ['a', 'b']);
+    assert.deepEqual(plays[0].players, ['b', 'a']);
     assert.equal(plays[0].guessed, false);
     assert.equal(plays[0].play_id, plays[1].play_id);
     assert.equal(plays[0].zone, 'Hall');

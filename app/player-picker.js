@@ -28,8 +28,10 @@
     'use strict';
 
     var STYLE = '.apoe-pick{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,14,.78)}' +
-        '.apoe-pick .panel{width:min(520px,100%);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center}' +
-        '.apoe-pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;margin:16px 0}' +
+        '.apoe-pick .panel{width:min(520px,100%);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;display:flex;flex-direction:column}' +
+        '.apoe-pick .panel>*{flex-shrink:0}' +
+        '.apoe-pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;margin:12px 0;padding:4px;align-content:start;grid-auto-rows:max-content}' +
+        '.apoe-pick .panel>.apoe-pick-grid{flex-shrink:1;min-height:150px;overflow:auto}' +
         '.apoe-pick-person{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;min-height:44px;border-radius:12px;border:2px solid var(--line,#ccc);background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}' +
         '.apoe-pick-person[aria-pressed="true"]{border-color:var(--orange,#c2410c);box-shadow:0 0 0 2px var(--orange,#c2410c)}' +
         '.apoe-pick-person img,.apoe-pick-noface{width:80px;height:80px;border-radius:50%;object-fit:cover;background:var(--soft,#eee);display:flex;align-items:center;justify-content:center;font-size:28px}' +
@@ -107,7 +109,9 @@
             box.appendChild(el('p', '', 'แตะหน้าของคุณ เลือกได้หลายคน'));
 
             var picked = {};
-            var first = people.filter(function (p) { return p.closest; })[0] || people[0];
+            // The pre-selected person comes first, so a long list never hides them.
+            people.sort(function (a, b) { return Boolean(b.closest) - Boolean(a.closest); });
+            var first = people[0];
             picked[first.id] = true;
 
             var countdown = null;
