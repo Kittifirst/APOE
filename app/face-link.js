@@ -24,7 +24,8 @@
         mode: 'auto',
         hubUrl: 'http://127.0.0.1:8642/api/faces/present',
         directUrl: 'http://127.0.0.1:8769/present',
-        saveToSheetDefault: false
+        saveToSheetDefault: false,
+        zone: ''
     };
 
     var GAME_PAGES = ['page-wheel', 'page-memory', 'page-claw', 'page-quiz'];
@@ -35,7 +36,8 @@
             mode: cfg.mode || DEFAULTS.mode,
             hubUrl: (cfg.hubUrl || DEFAULTS.hubUrl).trim(),
             directUrl: (cfg.directUrl || DEFAULTS.directUrl).trim(),
-            saveToSheetDefault: Boolean(cfg.saveToSheetDefault)
+            saveToSheetDefault: Boolean(cfg.saveToSheetDefault),
+            zone: String(cfg.zone || '').trim()
         };
     }
 
@@ -71,6 +73,12 @@
         return out;
     }
 
+    // The list of places lives next to the "present" address on both the Hub and the faces app.
+    function zonesUrl(url) {
+        var base = String(url || '').split('?')[0];
+        return /\/present$/.test(base) ? base.replace(/\/present$/, '/zones') : '';
+    }
+
     function createClient(options) {
         var opts = options || {};
         var cfg = Object.assign({}, DEFAULTS, opts.config || {});
@@ -78,7 +86,7 @@
         var storage = opts.storage || null;
 
         function loadPrefs() {
-            var base = { mode: cfg.mode, saveToSheet: Boolean(cfg.saveToSheetDefault) };
+            var base = { mode: cfg.mode, saveToSheet: Boolean(cfg.saveToSheetDefault), zone: cfg.zone || '' };
             if (!storage) return base;
             try {
                 var raw = storage.getItem(PREFS_KEY);
@@ -86,6 +94,7 @@
                 var parsed = JSON.parse(raw);
                 if (parsed && ['auto', 'hub', 'direct'].indexOf(parsed.mode) !== -1) base.mode = parsed.mode;
                 if (parsed && typeof parsed.saveToSheet === 'boolean') base.saveToSheet = parsed.saveToSheet;
+                if (parsed && typeof parsed.zone === 'string') base.zone = parsed.zone;
             } catch (_) { /* ignore broken prefs */ }
             return base;
         }
@@ -112,9 +121,16 @@
                 try {
                     // codename=1 also asks who is there by codename (MICE only, on request)
                     var url = t.url + (t.url.indexOf('?') === -1 ? '?' : '&') + 'codename=1';
+                    if (prefs.zone) url += '&zone=' + encodeURIComponent(prefs.zone);
                     var res = await fetchFn(url, { method: 'GET', mode: 'cors', cache: 'no-store' });
                     if (!res.ok) { errMsg = 'HTTP ' + res.status; continue; }
                     var data = await res.json();
+                    // A service that ignores `zone` answers for every camera: never take
+                    // a player from another place.
+                    if (prefs.zone && (!data || data.from !== 'zone')) {
+                        errMsg = (data && data.why) || 'ระบบใบหน้านี้ยังไม่รู้จักจุด';
+                        continue;
+                    }
                     current = parsePresentPayload(data);
                     lastSource = t.mode;
                     lastError = '';
@@ -129,8 +145,31 @@
             return { ok: false, player: null, source: '', error: lastError };
         }
 
+        async function listZones() {
+            var targets = candidateUrls(cfg, prefs.mode);
+            for (var i = 0; fetchFn && i < targets.length; i++) {
+                var url = zonesUrl(targets[i].url);
+                if (!url) continue;
+                try {
+                    var res = await fetchFn(url, { method: 'GET', mode: 'cors', cache: 'no-store' });
+                    var data = res.ok ? await res.json() : null;
+                    if (data && Array.isArray(data.zones) && data.zones.length) {
+                        return data.zones.filter(function (z) { return typeof z === 'string' && z; });
+                    }
+                } catch (_) { /* no list: the saved place still works */ }
+            }
+            return [];
+        }
+
         return {
             checkNow: checkNow,
+            listZones: listZones,
+            setZone: function (zone) {
+                prefs.zone = String(zone || '').trim();
+                current = null;
+                savePrefs(prefs);
+                return prefs.zone;
+            },
             getPlayer: function () { return current ? Object.assign({}, current) : null; },
             getPlayerForSheet: function () {
                 return (prefs.saveToSheet && current) ? Object.assign({}, current) : null;
@@ -220,6 +259,32 @@
             });
             modeSel.value = client.getPrefs().mode;
 
+            // Which place this game stands at. A photobooth at the same spot picks the same one.
+            var zoneSel = document.createElement('select');
+            zoneSel.id = 'apoe-face-zone';
+            zoneSel.setAttribute('aria-label', 'จุดของเกมนี้');
+            zoneSel.style.cssText = modeSel.style.cssText + ';max-width:100%';
+            function fillZones(names) {
+                var chosen = client.getPrefs().zone;
+                if (chosen && names.indexOf(chosen) === -1) names = [chosen].concat(names);
+                zoneSel.textContent = '';
+                [''].concat(names).forEach(function (name) {
+                    var opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name || 'ทุกกล้อง';
+                    zoneSel.appendChild(opt);
+                });
+                zoneSel.value = chosen;
+            }
+            fillZones([]);
+            function loadZones() { client.listZones().then(fillZones); }
+            zoneSel.addEventListener('focus', loadZones);
+            zoneSel.addEventListener('change', function () {
+                client.setZone(zoneSel.value);
+                status.textContent = 'ยังไม่เช็คใบหน้า';
+                broadcast({ ok: true, player: null, source: '', error: '' });
+            });
+
             var lbl = document.createElement('label');
             lbl.style.cssText = 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:12px';
             var chk = document.createElement('input');
@@ -231,7 +296,7 @@
             lbl.appendChild(chk);
             lbl.appendChild(lblTxt);
 
-            modeSel.addEventListener('change', function () { client.setMode(modeSel.value); });
+            modeSel.addEventListener('change', function () { client.setMode(modeSel.value); loadZones(); });
             chk.addEventListener('change', function () {
                 client.setSaveToSheet(chk.checked);
                 syncQuizField();
@@ -253,12 +318,14 @@
 
             bar.appendChild(btn);
             bar.appendChild(status);
+            bar.appendChild(zoneSel);
             bar.appendChild(modeSel);
             bar.appendChild(lbl);
             placeBar(bar);
             var pages = GAME_PAGES.map(function (id) { return document.getElementById(id); }).filter(Boolean);
             var watcher = new window.MutationObserver(function () { placeBar(bar); });
             pages.forEach(function (page) { watcher.observe(page, { attributes: true, attributeFilter: ['class'] }); });
+            loadZones();
         }
 
         // The bar sits inside the open game, under its title, so it never covers other buttons.

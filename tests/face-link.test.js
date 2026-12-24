@@ -105,3 +105,29 @@ test('an unregistered player is shown by codename and a registered name wins', a
     assert.deepEqual(res.player, { name: 'Amber-Otter-001', id: '', known: false });
     assert.equal(FaceLink.parsePresentPayload({ people: [{ who: 'Alice', id: 'P010' }], visitors: [{ codename: 'X' }] }).name, 'Alice');
 });
+
+test('a chosen place is asked by name and another place never supplies the player', async () => {
+    const seen = [];
+    let answer = { from: 'camera', people: [{ who: 'Elsewhere', id: 'P999' }] };
+    const client = FaceLink.createClient({
+        storage: memStorage(),
+        fetch: async url => {
+            seen.push(url);
+            const body = url.endsWith('/zones') ? { zones: ['Central hall'] } : answer;
+            return { ok: true, status: 200, json: async () => body };
+        }
+    });
+    assert.deepEqual(await client.listZones(), ['Central hall']);
+    assert.match(seen[0], /\/api\/faces\/zones$/);
+    client.setZone('Central hall');
+    let res = await client.checkNow();
+    assert.equal(res.ok, false, 'an old service that ignores the place is not trusted');
+    assert.equal(client.getPlayer(), null);
+    assert.match(seen[1], /zone=Central%20hall/);
+    answer = { from: 'zone', people: [{ who: 'Alice', id: 'P010' }] };
+    res = await client.checkNow();
+    assert.equal(res.player.name, 'Alice');
+    client.setZone('');
+    await client.checkNow();
+    assert.doesNotMatch(seen.at(-1), /zone=/);
+});
