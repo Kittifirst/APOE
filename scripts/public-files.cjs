@@ -25,6 +25,7 @@ module.exports = Object.freeze([
     'styles/mobile.css',
     'app/app-config.js',
     'app/face-link.js',
+    'app/player-picker.js',
     'app/bootstrap.js',
     'app/main.js',
     'app/themes.js',

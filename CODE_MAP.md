@@ -8,6 +8,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 
 - `app-config.js` - Public configuration: paste the Apps Script Web App URL ending in /exec here.
 - `face-link.js` - Face check bar in the four games; reads the name from MICE Hub or the faces watcher.
+- `player-picker.js` - "Who is playing?" screen before a game; shows faces seen at this place and reports start and end.
 - `bootstrap.js` - (no header line - add one)
 - `branding.js` - (no header line - add one)
 - `christmas-effects.js` - (no header line - add one)
@@ -52,6 +53,7 @@ Find a file here first, then open only that file or section: `rg` the name, read
 - `claw-game.test.js` - (no header line - add one)
 - `google-sheets.test.js` - (no header line - add one)
 - `matching-game.test.js` - (no header line - add one)
+- `player-picker.test.js` - Tests for the "who is playing?" screen.
 - `quiz-game.test.js` - (no header line - add one)
 - `server.test.js` - (no header line - add one)
 - `shared-store.test.js` - (no header line - add one)

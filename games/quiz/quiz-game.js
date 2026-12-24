@@ -114,6 +114,10 @@
             $('quiz-name-error').hidden = true;
             state = load();
             if (state.questions.length < ROUND_SIZE) { notify('ต้องมีคำถามอย่างน้อย 5 ข้อก่อนเริ่มเล่น'); return; }
+            if (window.ApoePlay) window.ApoePlay.begin('quiz', function () { startRound(name); });
+            else startRound(name);
+        }
+        function startRound(name) {
             round = { name: name.slice(0, 50), questions: chooseQuestions(state.questions), answers: [], index: 0, startedAt: performance.now() };
             $('quiz-intro').hidden = true; $('quiz-result').hidden = true; $('quiz-play').hidden = false;
             renderQuestion();
@@ -150,6 +154,7 @@
         async function finish() {
             var elapsed = Math.max(1, Math.round(performance.now() - round.startedAt));
             clearInterval(timer); timer = null;
+            window.ApoePlay?.end('quiz');
             var player = { id: newId('player'), name: round.name, score: calculateScore(round.questions, round.answers), timeMs: elapsed, completedAt: new Date().toISOString() };
             state = load(); state.players.push(player);
             var saved = await save(state);
@@ -164,7 +169,7 @@
             $('quiz-result').tabIndex = -1; $('quiz-result').focus({ preventScroll: true });
             document.dispatchEvent(new CustomEvent('jao:celebrate'));
         }
-        function cancel() { clearInterval(timer); timer = null; round = null; }
+        function cancel() { window.ApoePlay?.end('quiz'); clearInterval(timer); timer = null; round = null; }
         function renderAdmin() {
             state = load(); if (!dirty) draft = clone(state.questions);
             renderQuestionEditor(); leaderboardRows($('quiz-admin-players'), state.players.length, true);

@@ -302,8 +302,14 @@
                 return action();
             });
         }
-        async function drop() {
-            if (busy || !playable || !$('page-claw').classList.contains('active')) return;
+        function canDrop() { return !busy && playable && $('page-claw').classList.contains('active'); }
+        function drop() {
+            if (!canDrop()) return;
+            if (window.ApoePlay) window.ApoePlay.begin('claw', runDrop);
+            else runDrop();
+        }
+        async function runDrop() {
+            if (!canDrop()) return;
             var carriage = $('claw-carriage');
             var resultDialog = $('claw-result-dialog');
             var resultButton = resultDialog.querySelector('[data-close="claw-result-dialog"]');
@@ -377,6 +383,7 @@
                 position = startPosition();
                 busy = false;
                 syncGameControls(false);
+                window.ApoePlay?.end('claw');
             }
         }
         function cancel() {
