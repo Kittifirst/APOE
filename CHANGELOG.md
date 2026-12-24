@@ -2,6 +2,7 @@
 
 ## 2026-12-24 · Claude
 
+- The face check bar can pick the place this game stands at (set up in the face app). Only people seen at that place count, and a photobooth at the same spot can pick the same place. "ทุกกล้อง" works as before. Needs a face app and MICE Hub that know places.
 - The face check can show an unregistered player by codename (needs MICE and face tracking switched on). A registered name still comes first, and nobody is blocked from playing.
 
 ## 2026-12-23 · Claude

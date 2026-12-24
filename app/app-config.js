@@ -13,7 +13,9 @@
             mode: 'auto',
             hubUrl: 'http://127.0.0.1:8642/api/faces/present',
             directUrl: 'http://127.0.0.1:8769/present',
-            saveToSheetDefault: false
+            saveToSheetDefault: false,
+            // A place set up in the face app; empty = every camera. Each PC can pick another in the game.
+            zone: ''
         })
     });
 })();
