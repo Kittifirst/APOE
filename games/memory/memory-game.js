@@ -156,12 +156,14 @@
             if (store && store.recordPlay) sendReport(store.recordPlay('memory', play), stage === 'finish');
         }
         function cancel() {
+            window.ApoePlay?.end('memory');
             reportPlay('finish', 'cancelled');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null;
             locked = true; opened = []; renderBoard();
             setStatus('กดเริ่มเกมเพื่อเล่นรอบใหม่');
         }
         function endGame(won) {
+            window.ApoePlay?.end('memory');
             reportPlay('finish', won ? 'won' : 'timeout');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null; locked = true;
             if (won) document.dispatchEvent(new CustomEvent('jao:celebrate'));
@@ -203,6 +205,10 @@
         }
         function startGame() {
             if (window.SharedStore?.isLoading?.()) { setStatus('กำลังโหลดข้อมูลเกม กรุณารอสักครู่'); return; }
+            if (window.ApoePlay) window.ApoePlay.begin('memory', startRound);
+            else startRound();
+        }
+        function startRound() {
             reportPlay('finish', 'cancelled');
             stopTimer(); window.clearTimeout(mismatchTimer); mismatchTimer = null;
             config = load();

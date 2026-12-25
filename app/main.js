@@ -361,8 +361,13 @@ function randomUnit() {
     return Math.random();
 }
 
-async function spinWheel() {
+async function spinWheel(event, chosen) {
     if (spinning || activePage !== 'page-wheel' || $('result-dialog').open) return;
+    // Ask who is playing first; `chosen` is set when that is done.
+    if (window.ApoePlay && chosen !== true) {
+        window.ApoePlay.begin('wheel', () => spinWheel(null, true));
+        return;
+    }
     spinning = true;
     const token = ++spinToken;
     $('spin-button').disabled = true;
@@ -464,6 +469,7 @@ async function spinWheel() {
         }
     } finally {
         if (token === spinToken) spinning = false;
+        window.ApoePlay?.end('wheel');
     }
 }
 

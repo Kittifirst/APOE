@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 · Claude
+
+- The four games can ask "who is playing?" before a round, with the faces seen at this place. The nearest face is already chosen; tap to change or pick several, or skip. With no tap the game starts by itself and that play counts as a guess.
+- It works only when a place is picked in the face check bar and the face app has the question switched on for that place. Otherwise, or when the face app does not answer, games start as before. MICE Hub / the faces watcher must list this game address in `presentCorsOrigins`.
+
 ## 2026-12-24 · Claude
 
 - The face check bar can pick the place this game stands at (set up in the face app). Only people seen at that place count, and a photobooth at the same spot can pick the same place. "ทุกกล้อง" works as before. Needs a face app and MICE Hub that know places.
